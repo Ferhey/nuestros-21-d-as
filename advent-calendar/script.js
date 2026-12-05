@@ -1,0 +1,416 @@
+// ===============================
+// CONFIGURACIÓN DEL CALENDARIO
+// ===============================
+
+const calendar = document.getElementById("calendar");
+// ===============================
+// FECHA DEL CALENDARIO
+// ===============================
+
+// Fecha simulada para realizar pruebas.
+const TEST_DATE = null;
+// Cuando terminemos las pruebas, cambiaremos por:
+// const TEST_DATE = null;
+
+function getCurrentDate() {
+    const date = TEST_DATE ? new Date(TEST_DATE) : new Date();
+    date.setHours(0, 0, 0, 0);
+    return date;
+}
+const gifts = {
+   5: {
+    type: "image",
+    title: "Nuestra primera postal ♡",
+    message: "",
+    src: "assets/postal-dia-5.webp"
+},
+    6: {
+    type: "image",
+    title: "Una cena especial ❤️",
+    message: "Esta noche la invitación corre por mi cuenta. ¡Tú solo tienes que elegir dónde!",
+    src: "assets/cupon-dia-6.webp"
+},
+
+    7: {
+    type: "link",
+    title: "Un ramo para ti 🌷",
+    message: "Porque hasta las flores más bonitas se quedan cortas para expresar cuánto te quiero.",
+    src: "https://dangertesting.com/apps/link-bouquet-6a8990710eca?s=lilium-major-d9278f0bfad37e8c507da5c4abcfb2b2"
+},
+};
+
+// Distribución fija y desordenada de los 21 días
+const daysOrder = [
+    12, 5, 19, 8,
+    23, 16, 10, 21,
+    7, 14, 22, 18,
+    11, 20, 6, 15,
+    24, 17, 9, 25,
+    13
+];
+
+// Tres estilos de cartas
+const cardStyles = [
+    {
+        color: "burgundy",
+        decoration: "✦",
+        secondary: "❧"
+    },
+    {
+        color: "cream",
+        decoration: "❄",
+        secondary: "✧"
+    },
+    {
+        color: "pine",
+        decoration: "✧",
+        secondary: "♧"
+    }
+];
+// ===============================
+// BARRA DE PROGRESO NAVIDEÑA
+// ===============================
+
+const progressContainer = document.createElement("section");
+
+progressContainer.id = "progress-container";
+
+progressContainer.innerHTML = `
+    <p id="progress-text">Nuestra cuenta regresiva navideña</p>
+
+    <div class="progress-track">
+        <div id="progress-bar"></div>
+    </div>
+`;
+
+calendar.parentNode.insertBefore(progressContainer, calendar);
+
+
+function updateProgress() {
+
+    const today = getCurrentDate();
+
+    const startDate = new Date(today.getFullYear(), 11, 5);
+    const endDate = new Date(today.getFullYear(), 11, 25);
+
+    let progress = (
+        (today - startDate) /
+        (endDate - startDate)
+    ) * 100;
+
+    progress = Math.max(0, Math.min(100, progress));
+
+    document.getElementById("progress-bar").style.width =
+        `${progress}%`;
+
+    document.getElementById("progress-text").textContent =
+        `Nuestra cuenta regresiva navideña · ${Math.round(progress)}%`;
+}
+
+updateProgress();
+// ===============================
+// REGISTRO DE CARTAS ABIERTAS
+// ===============================
+
+const OPENED_KEY = "adventCalendarOpened_v1";
+
+let openedDays = [];
+
+try {
+    openedDays = JSON.parse(
+        localStorage.getItem(OPENED_KEY) || "[]"
+    );
+} catch (error) {
+    openedDays = [];
+}
+
+function saveOpenedDays() {
+    localStorage.setItem(
+        OPENED_KEY,
+        JSON.stringify(openedDays)
+    );
+}
+
+function markAsOpened(day) {
+
+    if (!openedDays.includes(day)) {
+        openedDays.push(day);
+        saveOpenedDays();
+    }
+
+    const card = calendar.querySelector(`[data-day="${day}"]`);
+
+    if (card) {
+        card.classList.add("opened");
+    }
+}
+// ===============================
+// CREAR LAS CARTAS
+// ===============================
+
+const colorOrder = [
+    "burgundy", "pine", "cream",
+    "pine", "burgundy", "cream",
+    "cream", "burgundy", "pine",
+    "cream", "burgundy", "pine",
+    "pine", "cream", "burgundy",
+    "cream", "pine", "burgundy",
+    "cream", "pine", "burgundy"
+];
+
+daysOrder.forEach((day, index) => {
+
+    const button = document.createElement("button");
+
+    const style = cardStyles.find(s => s.color === colorOrder[index]);
+
+    button.classList.add("day-card", style.color);
+    button.dataset.day = day;
+
+    button.innerHTML = `
+        <span class="card-decoration">
+            ${style.decoration}
+        </span>
+
+        <span class="card-number">
+            ${day}
+        </span>
+
+        <span class="card-secondary">
+            ${style.secondary}
+        </span>
+
+        <span class="card-lock card-stamp stamp-${day % 3}">
+            <span class="stamp-value">25</span>
+            <span class="stamp-art">
+                ${["❧", "✶", "♧"][day % 3]}
+            </span>
+            <span class="stamp-word">NOËL</span>
+        </span>
+    `;
+
+    // Desbloqueo automático según la fecha
+
+    const giftDate = new Date(2026, 11, day);
+    giftDate.setHours(0, 0, 0, 0);
+
+    if (getCurrentDate() < giftDate) {
+
+        button.classList.add("locked");
+        button.disabled = true;
+
+    } else {
+
+        button.classList.add("available");
+        button.disabled = false;
+
+        if (openedDays.includes(day)) {
+            button.classList.add("opened");
+        }
+    }
+
+    // Abrir la carta al tocarla
+
+    button.addEventListener("click", () => {
+        openGift(day);
+    });
+
+    calendar.appendChild(button);
+
+});
+
+
+// ===============================
+// ABRIR UNA CARTA
+// ===============================
+
+// ===============================
+// VENTANA UNIVERSAL DE REGALOS
+// ===============================
+
+function openGift(day) {
+
+    const gift = gifts[day] || {
+        type: "letter",
+        title: "Una sorpresa para ti ❤️",
+        message: "Esta sorpresa está esperando su momento."
+    };
+
+    markAsOpened(day);
+
+    const title = document.getElementById("gift-title");
+    const message = document.getElementById("gift-message");
+    const content = document.getElementById("gift-content");
+
+    title.textContent = gift.title;
+    message.textContent = gift.message || "";
+
+    // Limpiar el contenido anterior
+    content.innerHTML = "";
+
+    // ===============================
+    // TIPO 1: CARTA
+    // ===============================
+
+    if (gift.type === "letter") {
+
+        // El mensaje se muestra en el espacio principal.
+    }
+
+    // ===============================
+    // TIPO 2: IMAGEN
+    // ===============================
+
+    else if (gift.type === "image") {
+
+        const image = document.createElement("img");
+
+        image.src = gift.src;
+        image.alt = gift.title;
+        image.classList.add("gift-image");
+
+        content.appendChild(image);
+    }
+
+    // ===============================
+    // TIPO 3: VIDEO
+    // ===============================
+
+    else if (gift.type === "video") {
+
+        const video = document.createElement("video");
+
+        video.classList.add("gift-video");
+        video.controls = true;
+        video.playsInline = true;
+
+        const source = document.createElement("source");
+        source.src = gift.src;
+        source.type = "video/mp4";
+
+        video.appendChild(source);
+        content.appendChild(video);
+    }
+
+    // ===============================
+    // TIPO 4: PLAYLIST
+    // ===============================
+
+    else if (gift.type === "playlist") {
+
+        const player = document.createElement("iframe");
+
+        player.classList.add("gift-iframe");
+        player.src = gift.embedUrl;
+        player.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        player.loading = "lazy";
+
+        content.appendChild(player);
+    }
+
+    // ===============================
+    // TIPO 5: REGALO FÍSICO
+    // ===============================
+
+    else if (gift.type === "physical") {
+
+        const illustration = document.createElement("div");
+        illustration.classList.add("physical-gift-illustration");
+        illustration.textContent = "🎁";
+
+        const subtitle = document.createElement("h3");
+        subtitle.textContent = "Una sorpresa fuera de la pantalla";
+
+        const instruction = document.createElement("p");
+        instruction.classList.add("physical-gift-instruction");
+        instruction.textContent = gift.instruction ||
+            "Búscame y pídeme la tarjeta con la pista de tu regalo. ❤️";
+
+        content.appendChild(illustration);
+        content.appendChild(subtitle);
+        content.appendChild(instruction);
+    }
+
+    document.getElementById("gift-modal").classList.remove("hidden");
+}
+// ===============================
+// CERRAR LA CARTA
+// ===============================
+
+document.getElementById("close-modal").addEventListener("click", () => {
+
+    document.getElementById("gift-modal").classList.add("hidden");
+
+});
+
+// ===============================
+// MÚSICA DE FONDO
+// ===============================
+
+const backgroundMusic = document.getElementById("background-music");
+const musicButton = document.getElementById("toggle-music");
+
+// Iniciar música al tocar el moño
+function startMusic() {
+
+    backgroundMusic.volume = 0.35;
+
+    backgroundMusic.play().then(() => {
+
+        musicButton.textContent = "♫";
+        musicButton.setAttribute("aria-label", "Pausar música");
+
+    }).catch((error) => {
+
+        console.log("No se pudo iniciar la música:", error);
+
+    });
+
+}
+
+// Botón para pausar y reanudar
+musicButton.addEventListener("click", () => {
+
+    if (backgroundMusic.paused) {
+
+        backgroundMusic.play();
+
+        musicButton.textContent = "♫";
+        musicButton.setAttribute("aria-label", "Pausar música");
+
+    } else {
+
+        backgroundMusic.pause();
+
+        musicButton.textContent = "♪";
+        musicButton.setAttribute("aria-label", "Reproducir música");
+
+    }
+
+});
+
+// ===============================
+// ABRIR EL REGALO DE BIENVENIDA
+// ===============================
+
+const openGiftButton = document.getElementById("open-gift");
+const introScreen = document.getElementById("intro-screen");
+const calendarScreen = document.getElementById("calendar-screen");
+const giftBox = document.querySelector(".gift-box");
+
+openGiftButton.addEventListener("click", function () {
+
+    // Comenzar música
+    startMusic();
+
+    // Animación del regalo
+    giftBox.classList.add("unwrapping");
+
+    setTimeout(function () {
+
+        introScreen.classList.add("opened");
+        calendarScreen.classList.remove("hidden");
+
+    }, 850);
+
+});
