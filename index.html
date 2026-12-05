@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestros 21 días</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- PORTADA: EL REGALO -->
+    <section id="intro-screen" class="intro-screen">
+
+        <div class="intro-content">
+
+            <div class="intro-note">
+                Gracias por otra Navidad juntos
+                <span>Con todo mi amor ♡</span>
+            </div>
+
+            <p class="intro-instruction">
+                Hay algo esperando por ti...
+            </p>
+
+            <div class="gift-container">
+
+                <div class="gift-box">
+
+                    <div class="gift-lid"></div>
+
+                    <div class="gift-ribbon vertical"></div>
+                    <div class="gift-ribbon horizontal"></div>
+
+                    <button
+                        id="open-gift"
+                        class="gift-bow"
+                        aria-label="Abrir regalo"
+                        title="Tira del moño para abrir"
+                    >
+                        <span class="bow-left"></span>
+                        <span class="bow-right"></span>
+                        <span class="bow-center"></span>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p class="gift-hint">
+                Tira del moño para descubrir tu regalo
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- CALENDARIO -->
+    <main id="calendar-screen" class="hidden">
+
+        <header>
+            <p>Para mi amado Joaquín</p>
+            <h1>21 días</h1>
+            <p>Una pequeña cuenta regresiva hasta Navidad</p>
+
+            <button id="toggle-music" class="music-button" aria-label="Pausar música">
+                ♫
+            </button>
+        </header>
+
+        <section id="calendar" class="calendar">
+            <!-- Aquí aparecerán las casillas -->
+        </section>
+
+       <div id="gift-modal" class="modal hidden">
+    <div class="modal-content">
+
+        <button id="close-modal" class="close-button">×</button>
+
+        <div class="modal-decoration">✦ ❧ ✦</div>
+
+        <h2 id="gift-title"></h2>
+
+        <div class="modal-divider"></div>
+
+        <div id="gift-content" class="gift-content"></div>
+
+        <p id="gift-message"></p>
+
+        <div class="modal-footer">Con todo mi amor ♡</div>
+
+    </div>
+</div>
+
+
+    <!-- MÚSICA DE FONDO -->
+    <audio id="background-music" loop>
+        <source src="assets/navidad-piano.mp3" type="audio/mpeg">
+    </audio>
+
+</body>
+</html>
