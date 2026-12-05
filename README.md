@@ -1,2 +1,2 @@
-# nuestros-21-d-as
+# nuestros-21-dias
 Un pequeño calendario de Adviento hecho con amor.
