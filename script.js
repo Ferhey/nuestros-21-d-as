@@ -41,7 +41,7 @@ const gifts = {
     type: "image",
     title: "Un dibujo para ti ♡",
     message: "Un pequeño pedacito de mi imaginación, hecho para ti.",
-    src: "assets/gifts/dibujo_dia8.jpg"
+    src: "assets/dibujo_dia8.jpg"
 },
 };
 
