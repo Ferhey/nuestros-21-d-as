@@ -37,6 +37,12 @@ const gifts = {
     message: "Porque hasta las flores más bonitas se quedan cortas para expresar cuánto te quiero.",
     src: "https://dangertesting.com/apps/link-bouquet-6a8990710eca?s=lilium-major-d9278f0bfad37e8c507da5c4abcfb2b2"
 },
+    8: {
+    type: "image",
+    title: "Un dibujo para ti ♡",
+    message: "Un pequeño pedacito de mi imaginación, hecho para ti.",
+    src: "assets/gifts/dibujo_dia8.jpg"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
