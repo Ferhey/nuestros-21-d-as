@@ -336,7 +336,22 @@ function openGift(day) {
         content.appendChild(subtitle);
         content.appendChild(instruction);
     }
+    // ===============================
+    // TIPO 6: ENLACE
+    // ===============================
 
+    else if (gift.type === "link") {
+
+        const linkButton = document.createElement("a");
+
+        linkButton.classList.add("gift-link-button");
+        linkButton.href = gift.src;
+        linkButton.target = "_blank";
+        linkButton.rel = "noopener noreferrer";
+        linkButton.textContent = "Abrir mi ramo de flores 🌷";
+
+        content.appendChild(linkButton);
+    }
     document.getElementById("gift-modal").classList.remove("hidden");
 }
 // ===============================
