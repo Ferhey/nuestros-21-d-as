@@ -341,9 +341,25 @@ function openGift(day) {
         content.appendChild(illustration);
         content.appendChild(subtitle);
         content.appendChild(instruction);
-    }
+    } 
+     // ===============================
+    // TIPO 6: POEMA EN PDF
+   // ===============================
+
+  else if (gift.type === "pdf") {
+
+       const poemButton = document.createElement("a");
+
+       poemButton.classList.add("gift-link-button");
+       poemButton.href = gift.src;
+       poemButton.target = "_blank";
+       poemButton.rel = "noopener noreferrer";
+       poemButton.textContent = "Leer mi poema ♡";
+
+       content.appendChild(poemButton);
+}
         // ===============================
-    // TIPO 6: ENLACE
+    // TIPO 7: ENLACE
     // ===============================
 
     else if (gift.type === "link") {
@@ -358,23 +374,7 @@ function openGift(day) {
 
         content.appendChild(linkButton);
     }
-    // ===============================
-// TIPO 7: POEMA EN PDF
-// ===============================
-
-else if (gift.type === "pdf") {
-
-    const poemButton = document.createElement("a");
-
-    poemButton.classList.add("gift-link-button");
-    poemButton.href = gift.src;
-    poemButton.target = "_blank";
-    poemButton.rel = "noopener noreferrer";
-    poemButton.textContent = "Leer mi poema ♡";
-
-    content.appendChild(poemButton);
-}
-
+  
     document.getElementById("gift-modal").classList.remove("hidden");
 }
 // ===============================
