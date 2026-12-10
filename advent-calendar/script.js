@@ -43,6 +43,11 @@ const gifts = {
     message: "Un pequeño pedacito de mi imaginación, hecho para ti.",
     src: "assets/dibujo_dia8.jpg"
 },
+    9: {
+    title: "Mi mundo ❤️",
+    message: "Hay cosas que las palabras no siempre consiguen explicar. Por eso, hoy quise escribirte algo. Espero que puedas sentir un poquito de todo lo que llevo en el corazón.",
+    pdf: "assets/mi_mundo.pdf"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
