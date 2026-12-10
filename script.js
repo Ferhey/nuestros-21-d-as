@@ -53,7 +53,7 @@ const gifts = {
     type: "video",
     title: "10 cosas que amo de ti ❤️",
     message: "Hoy quiero recordarte diez pequeñas y grandes razones por las que eres alguien tan especial para mí.",
-    src: "assets/1ocosas_cartavideo.mp4"
+    src: "assets/10cosas_cartavideo.mp4"
 },
 };
 
