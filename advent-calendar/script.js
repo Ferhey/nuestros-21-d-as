@@ -44,9 +44,10 @@ const gifts = {
     src: "assets/dibujo_dia8.jpg"
 },
     9: {
+    type: "pdf",
     title: "Mi mundo ❤️",
-    message: "Hay cosas que las palabras no siempre consiguen explicar. Por eso, hoy quise escribirte algo. Espero que puedas sentir un poquito de todo lo que llevo en el corazón.",
-    pdf: "assets/mi_mundo.pdf"
+    message: "Hay sentimientos que no siempre consigo expresar hablando. Así que hoy decidí escribirlos para ti. Estas palabras son una pequeña parte de mi mundo, y quiero compartirlas contigo.",
+    src: "assets/mi_mundo.pdf"
 },
 };
 
@@ -342,7 +343,23 @@ function openGift(day) {
         content.appendChild(instruction);
     }
     // ===============================
-    // TIPO 6: ENLACE
+    // TIPO 6: POEMA EN PDF
+    // ===============================
+
+else if (gift.type === "pdf") {
+
+    const poemButton = document.createElement("a");
+
+    poemButton.classList.add("gift-link-button");
+    poemButton.href = gift.src;
+    poemButton.target = "_blank";
+    poemButton.rel = "noopener noreferrer";
+    poemButton.textContent = "Leer mi poema ♡";
+
+    content.appendChild(poemButton);
+}
+    // ===============================
+    // TIPO 7: ENLACE
     // ===============================
 
     else if (gift.type === "link") {
