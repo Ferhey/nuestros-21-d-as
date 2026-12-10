@@ -49,6 +49,12 @@ const gifts = {
     message: "Hay sentimientos que no siempre consigo expresar hablando. Así que hoy decidí escribirlos para ti. Estas palabras son una pequeña parte de mi mundo, y quiero compartirlas contigo.",
     src: "assets/mi_mundo.pdf"
 },
+    10: {
+    type: "video",
+    title: "10 cosas que amo de ti ❤️",
+    message: "Hoy quiero recordarte diez pequeñas y grandes razones por las que eres alguien tan especial para mí.",
+    src: "assets/1ocosas_cartavideo.mp4"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
