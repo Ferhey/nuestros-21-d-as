@@ -43,6 +43,12 @@ const gifts = {
     message: "Un pequeño pedacito de mi imaginación, hecho para ti.",
     src: "assets/dibujo_dia8.jpg"
 },
+    9: {
+    type: "pdf",
+    title: "Mi mundo ❤️",
+    message: "Hay sentimientos que no siempre consigo expresar hablando. Así que hoy decidí escribirlos para ti. Estas palabras son una pequeña parte de mi mundo, y quiero compartirlas contigo.",
+    src: "assets/mi_mundo.pdf"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
@@ -352,6 +358,22 @@ function openGift(day) {
 
         content.appendChild(linkButton);
     }
+    // ===============================
+// TIPO 7: POEMA EN PDF
+// ===============================
+
+else if (gift.type === "pdf") {
+
+    const poemButton = document.createElement("a");
+
+    poemButton.classList.add("gift-link-button");
+    poemButton.href = gift.src;
+    poemButton.target = "_blank";
+    poemButton.rel = "noopener noreferrer";
+    poemButton.textContent = "Leer mi poema ♡";
+
+    content.appendChild(poemButton);
+}
 
     document.getElementById("gift-modal").classList.remove("hidden");
 }
