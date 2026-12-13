@@ -55,6 +55,18 @@ const gifts = {
     message: "Hoy quiero recordarte diez pequeñas y grandes razones por las que eres alguien tan especial para mí.",
     src: "assets/10cosas_cartavideo.mp4"
 },
+    11: {
+    type: "image",
+    title: "Un fondo para ti ♡",
+    message: "Un pequeño detalle para acompañarte incluso cuando no estemos juntos.",
+    src: "assets/gifts/fondo-dia11.jpg"
+},
+    12: {
+    type: "image",
+    title: "Una pequeña historia ♡",
+    message: "Hay historias que merecen ser contadas... y esta es una de ellas.",
+    src: "assets/gifts/comic_dia12.png"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
