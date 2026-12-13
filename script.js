@@ -395,7 +395,7 @@ function openGift(day) {
         linkButton.href = gift.src;
         linkButton.target = "_blank";
         linkButton.rel = "noopener noreferrer";
-        linkButton.textContent = "Abrir mi ramo de flores 🌷";
+        linkButton.textContent = gift.buttonText || "Abrir mi regalo ❤️";
 
         content.appendChild(linkButton);
     }
