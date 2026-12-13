@@ -67,6 +67,13 @@ const gifts = {
     message: "Hay historias que merecen ser contadas... y esta es una de ellas.",
     src: "assets/comic_dia12.png"
 },
+    13: {
+    type: "link",
+    title: "Una carta para ti 💌",
+    message: "Hay un sueño que quiero compartir contigo.",
+    src: "assets/para_mi_amado_joaqu_n.html",
+    buttonText: "Abrir mi carta 💌"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
