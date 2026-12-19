@@ -97,6 +97,7 @@ const gifts = {
     src: "assets/cheesecake_receta.pdf",
     buttonText: "Ver receta 🍰"
 },
+    
 };
 
 // Distribución fija y desordenada de los 21 días
@@ -347,6 +348,25 @@ function openGift(day) {
 
             content.appendChild(image);
         });
+    }
+            // ===============================
+    // TIPO: AUDIO
+    // ===============================
+
+    else if (gift.type === "audio") {
+
+        const audio = document.createElement("audio");
+
+        audio.controls = true;
+        audio.preload = "metadata";
+        audio.classList.add("gift-audio");
+
+        const source = document.createElement("source");
+        source.src = gift.src;
+        source.type = "audio/mpeg";
+
+        audio.appendChild(source);
+        content.appendChild(audio);
     }
     // ===============================
     // TIPO 5: VIDEO
