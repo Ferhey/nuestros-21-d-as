@@ -97,7 +97,67 @@ const gifts = {
     src: "assets/cheesecake_receta.pdf",
     buttonText: "Ver receta 🍰"
 },
-    
+    17: {
+        type: "audio",
+        title: "Una historia para ti 🎧",
+        message: "Hay historias que se disfrutan más cuando alguien nos las cuenta. Ponte cómodo y escucha.",
+        src: "assets/cuento_narrado.mp3"
+},
+    18: {
+        type: "link",
+        title: "Nuestro hogar 🏡",
+        message: "Hay un lugar que todavía no existe, pero que ya imagino contigo.",
+        src: "assets/nuestro_hogar.html",
+        buttonText: "Abrir nuestra historia ♡"
+},
+
+    // ===============================
+    // DÍA 19: VIDEO DE YOUTUBE
+    // ===============================
+
+    19: {
+        type: "link",
+        title: "Un pequeño video para ti 🎬",
+        message: "Quiero compartir esto contigo.",
+        src: "AQUÍ_VA_EL_ENLACE_DE_YOUTUBE",
+        buttonText: "Ver video ❤️"
+},
+    20: {
+        type: "image",
+        title: "Tu regreso a casa 🎟️",
+        message: "Tu destino siempre tendrá un lugar reservado junto a mí.",
+        src: "assets/pase_regreso_a_casa.png"
+},
+    21: {
+        type: "physical",
+        title: "Una sorpresa para ti 🎁",
+        message: "Tu primera sorpresa te espera en persona.",
+        src: "assets/regalo_21.jpg"
+},
+    22: {
+        type: "physical",
+        title: "Otro pequeño regalo ❤️",
+        message: "Porque todavía tengo algo más preparado para ti.",
+        src: "assets/regalo_22.jpg"
+},
+    23: {
+        type: "physical",
+        title: "Una sorpresa más ✨",
+        message: "Las sorpresas todavía no terminan.",
+        src: "assets/regalo_23.jpg"
+},
+    24: {
+        type: "physical",
+        title: "Un regalo especial 🎄",
+        message: "La Navidad está cerca y tengo algo para ti.",
+        src: "assets/regalo_24.jpg"
+},
+    25: {
+        type: "physical",
+        title: "Nuestra última sorpresa ❤️",
+        message: "Gracias por compartir conmigo estos pequeños días. Esta última sorpresa quiero entregártela en persona.",
+        src: "assets/regalo_25.jpg"
+    },  
 };
 
 // Distribución fija y desordenada de los 21 días
@@ -408,7 +468,17 @@ function openGift(day) {
     // TIPO 7: REGALO FÍSICO
     // ===============================
 
-    else if (gift.type === "physical") {
+        else if (gift.type === "physical") {
+
+        if (gift.src) {
+            const image = document.createElement("img");
+
+            image.src = gift.src;
+            image.alt = gift.title;
+            image.classList.add("gift-image");
+
+            content.appendChild(image);
+        }
 
         const illustration = document.createElement("div");
         illustration.classList.add("physical-gift-illustration");
@@ -420,11 +490,12 @@ function openGift(day) {
         const instruction = document.createElement("p");
         instruction.classList.add("physical-gift-instruction");
         instruction.textContent = gift.instruction ||
-            "Búscame y pídeme la tarjeta con la pista de tu regalo. ❤️";
+            "Esta sorpresa te espera en persona. ❤️";
 
         content.appendChild(illustration);
         content.appendChild(subtitle);
         content.appendChild(instruction);
+    }
     } 
      // ===============================
     // TIPO 8: POEMA EN PDF
