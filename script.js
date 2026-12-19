@@ -74,6 +74,15 @@ const gifts = {
     src: "assets/para_mi_amado_joaqu_n.html",
     buttonText: "Abrir mi carta 💌"
 },
+    14: {
+    type: "gallery",
+    title: "Nuestro pequeño universo ✨",
+    message: "Dos momentos, dos constelaciones y una historia que sigue escribiéndose.",
+    images: [
+        "assets/gifts/constelacion_2023.jpg",
+        "assets/gifts/constelacion_2026.jpg"
+    ]
+},
 };
 
 // Distribución fija y desordenada de los 21 días
@@ -308,9 +317,25 @@ function openGift(day) {
 
         content.appendChild(image);
     }
-
     // ===============================
-    // TIPO 3: VIDEO
+    // TIPO 4: GALERÍA DE IMÁGENES
+    // ===============================
+
+    else if (gift.type === "gallery") {
+
+        gift.images.forEach((src, index) => {
+
+            const image = document.createElement("img");
+
+            image.src = src;
+            image.alt = `${gift.title} - Imagen ${index + 1}`;
+            image.classList.add("gift-image");
+
+            content.appendChild(image);
+        });
+    }
+    // ===============================
+    // TIPO 5: VIDEO
     // ===============================
 
     else if (gift.type === "video") {
@@ -330,7 +355,7 @@ function openGift(day) {
     }
 
     // ===============================
-    // TIPO 4: PLAYLIST
+    // TIPO 6: PLAYLIST
     // ===============================
 
     else if (gift.type === "playlist") {
@@ -346,7 +371,7 @@ function openGift(day) {
     }
 
     // ===============================
-    // TIPO 5: REGALO FÍSICO
+    // TIPO 7: REGALO FÍSICO
     // ===============================
 
     else if (gift.type === "physical") {
@@ -368,7 +393,7 @@ function openGift(day) {
         content.appendChild(instruction);
     } 
      // ===============================
-    // TIPO 6: POEMA EN PDF
+    // TIPO 8: POEMA EN PDF
    // ===============================
 
   else if (gift.type === "pdf") {
@@ -384,7 +409,7 @@ function openGift(day) {
        content.appendChild(poemButton);
 }
         // ===============================
-    // TIPO 7: ENLACE
+    // TIPO 9: ENLACE
     // ===============================
 
     else if (gift.type === "link") {
