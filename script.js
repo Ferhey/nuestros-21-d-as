@@ -496,7 +496,7 @@ function openGift(day) {
         content.appendChild(subtitle);
         content.appendChild(instruction);
     }
-    } 
+            
      // ===============================
     // TIPO 8: POEMA EN PDF
    // ===============================
