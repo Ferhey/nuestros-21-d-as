@@ -95,6 +95,7 @@ const gifts = {
     title: "Una receta para compartir 🍰",
     message: "Porque algunas de las cosas más bonitas de la vida se disfrutan mejor juntos. Hoy te comparto una receta especial.",
     src: "assets/cheesecake_receta.pdf"
+    buttonText: "Ver receta 🍰"
 },
 };
 
@@ -417,7 +418,7 @@ function openGift(day) {
        poemButton.href = gift.src;
        poemButton.target = "_blank";
        poemButton.rel = "noopener noreferrer";
-       poemButton.textContent = "Leer mi poema ♡";
+       poemButton.textContent = gift.buttonText || "Abrir documento ♡";
 
        content.appendChild(poemButton);
 }
