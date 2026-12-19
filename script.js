@@ -463,12 +463,11 @@ function openGift(day) {
 
         content.appendChild(player);
     }
-
     // ===============================
     // TIPO 7: REGALO FÍSICO
     // ===============================
 
-        else if (gift.type === "physical") {
+    else if (gift.type === "physical") {
 
         if (gift.src) {
             const image = document.createElement("img");
@@ -496,24 +495,25 @@ function openGift(day) {
         content.appendChild(subtitle);
         content.appendChild(instruction);
     }
-            
-     // ===============================
-    // TIPO 8: POEMA EN PDF
-   // ===============================
 
-  else if (gift.type === "pdf") {
+    // ===============================
+    // TIPO 8: PDF
+    // ===============================
 
-       const poemButton = document.createElement("a");
+    else if (gift.type === "pdf") {
 
-       poemButton.classList.add("gift-link-button");
-       poemButton.href = gift.src;
-       poemButton.target = "_blank";
-       poemButton.rel = "noopener noreferrer";
-       poemButton.textContent = gift.buttonText || "Abrir documento ♡";
+        const poemButton = document.createElement("a");
 
-       content.appendChild(poemButton);
-}
-        // ===============================
+        poemButton.classList.add("gift-link-button");
+        poemButton.href = gift.src;
+        poemButton.target = "_blank";
+        poemButton.rel = "noopener noreferrer";
+        poemButton.textContent = gift.buttonText || "Abrir documento ♡";
+
+        content.appendChild(poemButton);
+    }
+
+    // ===============================
     // TIPO 9: ENLACE
     // ===============================
 
@@ -529,7 +529,6 @@ function openGift(day) {
 
         content.appendChild(linkButton);
     }
-  
     document.getElementById("gift-modal").classList.remove("hidden");
 }
 // ===============================
