@@ -79,8 +79,8 @@ const gifts = {
     title: "Nuestro pequeño universo ✨",
     message: "Dos momentos, dos constelaciones y una historia que sigue escribiéndose.",
     images: [
-        "assets/gifts/constelacion_2023.jpg",
-        "assets/gifts/constelacion_2026.jpg"
+        "assets/constelacion_2023.jpg",
+        "assets/constelacion_2026.jpg"
     ]
 },
 };
