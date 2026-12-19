@@ -94,7 +94,7 @@ const gifts = {
     type: "pdf",
     title: "Una receta para compartir 🍰",
     message: "Porque algunas de las cosas más bonitas de la vida se disfrutan mejor juntos. Hoy te comparto una receta especial.",
-    src: "assets/cheesecake_receta.pdf"
+    src: "assets/cheesecake_receta.pdf",
     buttonText: "Ver receta 🍰"
 },
 };
