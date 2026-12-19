@@ -90,6 +90,12 @@ const gifts = {
     src: "https://forms.gle/pJSuPRzyrEiVaAYg9",
     buttonText: "Responder la encuesta ❤️"
 },
+    16: {
+    type: "pdf",
+    title: "Una receta para compartir 🍰",
+    message: "Porque algunas de las cosas más bonitas de la vida se disfrutan mejor juntos. Hoy te comparto una receta especial.",
+    src: "assets/cheesecake_receta.pdf"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
