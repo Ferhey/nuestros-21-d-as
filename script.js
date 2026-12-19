@@ -83,6 +83,13 @@ const gifts = {
         "assets/constelacion_2026.jpg"
     ]
 },
+    15: {
+    type: "link",
+    title: "Una pequeña encuesta 💌",
+    message: "Hay algunas preguntas que me gustaría hacerte. Responde con sinceridad... te estaré observando. 👀",
+    src: "https://forms.gle/pJSuPRzyrEiVaAYg9",
+    buttonText: "Responder la encuesta ❤️"
+},
 };
 
 // Distribución fija y desordenada de los 21 días
