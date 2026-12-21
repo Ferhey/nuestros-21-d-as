@@ -101,7 +101,7 @@ const gifts = {
         type: "audio",
         title: "Una historia para ti 🎧",
         message: "Hay historias que se disfrutan más cuando alguien nos las cuenta. Ponte cómodo y escucha.",
-        src: "assets/cuento_narrado.mp3"
+        src: "assets/el_mapache_y_la_luna.mp3"
 },
     18: {
         type: "link",
