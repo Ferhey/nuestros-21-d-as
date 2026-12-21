@@ -414,20 +414,22 @@ function openGift(day) {
     // ===============================
 
     else if (gift.type === "audio") {
+    const audio = document.createElement("audio");
 
-        const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "auto";
+    audio.classList.add("gift-audio");
 
-        audio.controls = true;
-        audio.preload = "metadata";
-        audio.classList.add("gift-audio");
+    audio.src = new URL(gift.src, window.location.href).href;
 
-        const source = document.createElement("source");
-        source.src = gift.src;
-        source.type = "audio/mpeg";
+    audio.onerror = () => {
+        console.error("Error al cargar el audio:", audio.error);
+        console.log("Ruta del audio:", audio.src);
+    };
 
-        audio.appendChild(source);
-        content.appendChild(audio);
-    }
+    content.appendChild(audio);
+    audio.load();
+}
     // ===============================
     // TIPO 5: VIDEO
     // ===============================
