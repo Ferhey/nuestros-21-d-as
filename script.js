@@ -107,7 +107,7 @@ const gifts = {
         type: "link",
         title: "Nuestro hogar 🏡",
         message: "Hay un lugar que todavía no existe, pero que ya imagino contigo.",
-        src: "assets/nuestro_hogar.html",
+        src: "https://sites.google.com/d/13dn489yQ1Z9jcHIQHzSnkVRp98Qki15c/p/13HdVLBQUNXd3lBVFjcnD9OtlFyaFsWrM/edit?hl=es-US&pli=1&authuser=3",
         buttonText: "Abrir nuestra historia ♡"
 },
 
