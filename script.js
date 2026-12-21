@@ -101,14 +101,14 @@ const gifts = {
         type: "audio",
         title: "Una historia para ti 🎧",
         message: "Hay historias que se disfrutan más cuando alguien nos las cuenta. Ponte cómodo y escucha.",
-        src: "assets/el_mapache_y_la_luna.mp3"
+        src: "assets/cuento_narrado.mp3"
 },
-    18: {
-        type: "link",
-        title: "Nuestro hogar 🏡",
-        message: "Hay un lugar que todavía no existe, pero que ya imagino contigo.",
-        src: "https://sites.google.com/d/13dn489yQ1Z9jcHIQHzSnkVRp98Qki15c/p/13HdVLBQUNXd3lBVFjcnD9OtlFyaFsWrM/edit?hl=es-US&pli=1&authuser=3",
-        buttonText: "Abrir nuestra historia ♡"
+  18: {
+    type: "link",
+    title: "Nuestro hogar 🏡",
+    message: "Hay un lugar que todavía no existe, pero que ya imagino contigo.",
+    src: "assets/nuestro_hogar_animacion.html",
+    buttonText: "Abrir nuestra historia ♡"
 },
 
     // ===============================
