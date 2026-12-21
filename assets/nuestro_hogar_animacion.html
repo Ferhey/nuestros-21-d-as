@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestro Hogar — Animación Vectorial Interactiva</title>
+  <!-- Google Fonts with graceful offline fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --ink: #2E2320;
+      --cream: #FAF0DC;
+      --ui-bg: rgba(255, 250, 240, 0.78);
+      --ui-border: rgba(46, 35, 32, 0.14);
+      --ui-text: #2E2320;
+      --accent: #C86D51;
+      --accent-soft: #69B3B2;
+      --shadow: 0 10px 30px rgba(46, 35, 32, 0.14);
+    }
+
+    body[data-theme="atardecer"] {
+      --ui-bg: rgba(255, 238, 224, 0.78);
+      --ui-border: rgba(120, 56, 42, 0.18);
+      --ui-text: #3A221E;
+      --accent: #D96B43;
+    }
+
+    body[data-theme="noche"] {
+      --ui-bg: rgba(22, 28, 48, 0.74);
+      --ui-border: rgba(255, 232, 179, 0.22);
+      --ui-text: #F7EFE2;
+      --accent: #F4B95F;
+      --accent-soft: #7DCAC9;
+      --shadow: 0 12px 32px rgba(5, 8, 20, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Quicksand', 'Fredoka', system-ui, -apple-system, sans-serif;
+      background-color: #FDF3DC;
+      color: var(--ui-text);
+      transition: background-color 0.8s ease, color 0.5s ease;
+    }
+
+    body[data-theme="atardecer"] { background-color: #F4B593; }
+    body[data-theme="noche"] { background-color: #141B30; }
+
+    .font-hand {
+      font-family: 'Caveat', 'Brush Script MT', Georgia, serif;
+    }
+
+    .font-ui {
+      font-family: 'Fredoka', 'Quicksand', system-ui, sans-serif;
+    }
+
+    /* Full viewport SVG stage */
+    #scene-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    svg#scene {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Frosted glass pills */
+    .glass-pill {
+      background: var(--ui-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--ui-border);
+      box-shadow: var(--shadow);
+      color: var(--ui-text);
+      transition: background 0.5s ease, border-color 0.5s ease, color 0.5s ease, transform 0.2s ease;
+    }
+
+    /* Theme transitions inside SVG */
+    .theme-fade {
+      transition: opacity 0.85s ease, fill 0.85s ease, stroke 0.85s ease;
+    }
+
+    /* Range slider styling */
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(46, 35, 32, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+    body[data-theme="noche"] input[type="range"].scrubber {
+      background: rgba(255, 240, 210, 0.22);
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #FFFBF2;
+      box-shadow: 0 2px 8px rgba(46, 35, 32, 0.35);
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    input[type="range"].scrubber::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #FFFBF2;
+      box-shadow: 0 2px 8px rgba(46, 35, 32, 0.35);
+      cursor: grab;
+    }
+
+    /* Subtle button interactions */
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { transform: translateY(-1px); }
+    .ctrl-btn:active { transform: scale(0.94); }
+
+    .phase-dot.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Toast message */
+    #toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Interactive cursor hints */
+    .interactive-target {
+      cursor: pointer;
+    }
+    .interactive-target:hover {
+      filter: brightness(1.03);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .star-twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body data-theme="dia">
+
+  <!-- Full-viewport SVG Scene -->
+  <div id="scene-wrap">
+    <svg id="scene" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animación de Ella y Él acercándose, abrazándose y entrando juntos a su casa Nuestro Hogar">
+      <defs>
+        <!-- Sky Gradients -->
+        <linearGradient id="skyDia" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#CBE7EE"/>
+          <stop offset="48%" stop-color="#F7F1DA"/>
+          <stop offset="100%" stop-color="#FDF4DC"/>
+        </linearGradient>
+        <linearGradient id="skyAtardecer" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6B6FA3"/>
+          <stop offset="38%" stop-color="#DF8E82"/>
+          <stop offset="72%" stop-color="#F7B787"/>
+          <stop offset="100%" stop-color="#FCE0B3"/>
+        </linearGradient>
+        <linearGradient id="skyNoche" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#111830"/>
+          <stop offset="55%" stop-color="#1E2B4D"/>
+          <stop offset="100%" stop-color="#2D3E63"/>
+        </linearGradient>
+
+        <!-- Sun / Moon glow -->
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF9DC" stop-opacity="0.95"/>
+          <stop offset="45%" stop-color="#FFE69E" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#FFE69E" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sunsetGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFD09B" stop-opacity="0.9"/>
+          <stop offset="50%" stop-color="#F28A68" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#F28A68" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF8DC" stop-opacity="0.85"/>
+          <stop offset="45%" stop-color="#B9D0F5" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#B9D0F5" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Hug Halo Glow -->
+        <radialGradient id="hugHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFE5A8" stop-opacity="0.88"/>
+          <stop offset="45%" stop-color="#F9BCC0" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#F9BCC0" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Doorway Interior Warm Glow -->
+        <linearGradient id="interiorGlow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFF0B5"/>
+          <stop offset="55%" stop-color="#FFD470"/>
+          <stop offset="100%" stop-color="#F5A642"/>
+        </linearGradient>
+        <radialGradient id="doorSpill" cx="50%" cy="0%" r="85%">
+          <stop offset="0%" stop-color="#FFE28F" stop-opacity="0.65"/>
+          <stop offset="60%" stop-color="#FFC857" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#FFC857" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lanternHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFE89C" stop-opacity="0.95"/>
+          <stop offset="50%" stop-color="#FFBE55" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#FFBE55" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Hills & Lawn Gradients -->
+        <linearGradient id="hillBackDia" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#BCD6B6"/>
+          <stop offset="100%" stop-color="#9DC29D"/>
+        </linearGradient>
+        <linearGradient id="lawnDia" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B4CE9E"/>
+          <stop offset="55%" stop-color="#99BC85"/>
+          <stop offset="100%" stop-color="#84A873"/>
+        </linearGradient>
+
+        <!-- Roof & House Gradients -->
+        <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#D47A5D"/>
+          <stop offset="100%" stop-color="#B95D42"/>
+        </linearGradient>
+        <linearGradient id="stuccoGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FCF3E1"/>
+          <stop offset="100%" stop-color="#F2E2C4"/>
+        </linearGradient>
+        <linearGradient id="woodPlaque" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#A66E4E"/>
+          <stop offset="100%" stop-color="#7F4F34"/>
+        </linearGradient>
+
+        <!-- Doorway ClipPath so the couple cleanly enters inside the house -->
+        <clipPath id="doorwayClip">
+          <path d="M565,412 L565,362 Q565,329 600,329 Q635,329 635,362 L635,412 Z"/>
+        </clipPath>
+
+        <!-- Floral Pattern for Ella's teal blouse -->
+        <pattern id="blouseFloral" width="22" height="22" patternUnits="userSpaceOnUse">
+          <rect width="22" height="22" fill="none"/>
+          <circle cx="6" cy="7" r="2.2" fill="#4A6B8A" opacity="0.72"/>
+          <circle cx="6" cy="7" r="0.9" fill="#B6DCE0"/>
+          <circle cx="16" cy="15" r="2.0" fill="#6A8EAE" opacity="0.78"/>
+          <circle cx="16" cy="15" r="0.8" fill="#D5ECEE"/>
+          <circle cx="15" cy="5" r="1.4" fill="#4A6B8A" opacity="0.55"/>
+          <path d="M3,15 Q6,13 9,16" stroke="#3F7A7D" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M12,9 Q14,7 17,9" stroke="#3F7A7D" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+        </pattern>
+      </defs>
+
+      <!-- ================= SKY LAYER ================= -->
+      <g id="layer-sky">
+        <rect id="sky-bg-dia" x="0" y="0" width="1200" height="720" fill="url(#skyDia)" class="theme-fade"/>
+        <rect id="sky-bg-atardecer" x="0" y="0" width="1200" height="720" fill="url(#skyAtardecer)" opacity="0" class="theme-fade"/>
+        <rect id="sky-bg-noche" x="0" y="0" width="1200" height="720" fill="url(#skyNoche)" opacity="0" class="theme-fade"/>
+
+        <!-- Sun (Day) -->
+        <g id="celestial-sun" class="theme-fade">
+          <circle cx="930" cy="128" r="135" fill="url(#sunGlow)"/>
+          <circle cx="930" cy="128" r="42" fill="#FFF7D6" stroke="#EED9A4" stroke-width="2"/>
+        </g>
+
+        <!-- Sunset orb -->
+        <g id="celestial-sunset" opacity="0" class="theme-fade">
+          <circle cx="240" cy="240" r="185" fill="url(#sunsetGlow)"/>
+          <circle cx="240" cy="240" r="48" fill="#FFD39E"/>
+        </g>
+
+        <!-- Moon & Stars (Night) -->
+        <g id="celestial-night" opacity="0" class="theme-fade">
+          <circle cx="940" cy="120" r="120" fill="url(#moonGlow)"/>
+          <path d="M948,88 A34,34 0 1,0 966,144 A27,27 0 1,1 948,88 Z" fill="#FFF8DC"/>
+          <g id="stars-group"></g>
+        </g>
+
+        <!-- Soft drifting clouds -->
+        <g id="clouds-group" opacity="0.9">
+          <g id="cloud-1" transform="translate(140, 108)">
+            <path d="M0,26 Q-4,8 16,6 Q24,-10 46,-6 Q62,-18 82,-4 Q104,-4 108,14 Q122,16 118,28 Z" fill="#FFFDF7" stroke="#E5DFCF" stroke-width="1.5"/>
+          </g>
+          <g id="cloud-2" transform="translate(740, 84) scale(0.85)">
+            <path d="M0,26 Q-4,8 16,6 Q24,-10 46,-6 Q62,-18 82,-4 Q104,-4 108,14 Q122,16 118,28 Z" fill="#FFFDF7" stroke="#E5DFCF" stroke-width="1.5"/>
+          </g>
+          <g id="cloud-3" transform="translate(460, 150) scale(0.65)">
+            <path d="M0,26 Q-4,8 16,6 Q24,-10 46,-6 Q62,-18 82,-4 Q104,-4 108,14 Q122,16 118,28 Z" fill="#FFFDF7" stroke="#E5DFCF" stroke-width="1.5"/>
+          </g>
+        </g>
+
+        <!-- Subtle birds -->
+        <g id="birds-group" stroke="#6B6059" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6">
+          <path id="bird-1" d="M0,0 Q8,-7 15,0 Q22,-7 30,0" transform="translate(300,130) scale(0.7)"/>
+          <path id="bird-2" d="M0,0 Q8,-7 15,0 Q22,-7 30,0" transform="translate(340,115) scale(0.5)"/>
+        </g>
+      </g>
+
+      <!-- ================= BACKGROUND HILLS & TREES ================= -->
+      <g id="layer-landscape">
+        <!-- Far rolling hills -->
+        <path d="M-20,385 Q220,300 460,360 T920,335 Q1100,310 1230,365 L1230,520 L-20,520 Z" fill="url(#hillBackDia)" stroke="#2E2320" stroke-width="2" stroke-opacity="0.18"/>
+        <path d="M-20,415 Q320,350 610,398 T1230,382 L1230,550 L-20,550 Z" fill="#A7C497"/>
+
+        <!-- Main Lawn -->
+        <path d="M-20,438 Q600,405 1230,438 L1230,740 L-20,740 Z" fill="url(#lawnDia)" stroke="#2E2320" stroke-width="2" stroke-opacity="0.15"/>
+
+        <!-- Wooden Picket Fence -->
+        <g id="fence-left" fill="#F5EADB" stroke="#2E2320" stroke-width="2" stroke-linejoin="round">
+          <rect x="0" y="388" width="440" height="8" rx="2"/>
+          <rect x="0" y="408" width="440" height="8" rx="2"/>
+          <path d="M22,374 L30,364 L38,374 L38,426 L22,426 Z"/>
+          <path d="M58,374 L66,364 L74,374 L74,426 L58,426 Z"/>
+          <path d="M94,374 L102,364 L110,374 L110,426 L94,426 Z"/>
+          <path d="M130,374 L138,364 L146,374 L146,426 L130,426 Z"/>
+          <path d="M166,374 L174,364 L182,374 L182,426 L166,426 Z"/>
+          <path d="M202,374 L210,364 L218,374 L218,426 L202,426 Z"/>
+          <path d="M238,374 L246,364 L254,374 L254,426 L238,426 Z"/>
+          <path d="M274,374 L282,364 L290,374 L290,426 L274,426 Z"/>
+          <path d="M310,374 L318,364 L326,374 L326,426 L310,426 Z"/>
+          <path d="M346,374 L354,364 L362,374 L362,426 L346,426 Z"/>
+          <path d="M382,374 L390,364 L398,374 L398,426 L382,426 Z"/>
+        </g>
+        <g id="fence-right" fill="#F5EADB" stroke="#2E2320" stroke-width="2" stroke-linejoin="round">
+          <rect x="760" y="388" width="440" height="8" rx="2"/>
+          <rect x="760" y="408" width="440" height="8" rx="2"/>
+          <path d="M802,374 L810,364 L818,374 L818,426 L802,426 Z"/>
+          <path d="M838,374 L846,364 L854,374 L854,426 L838,426 Z"/>
+          <path d="M874,374 L882,364 L890,374 L890,426 L874,426 Z"/>
+          <path d="M910,374 L918,364 L926,374 L926,426 L910,426 Z"/>
+          <path d="M946,374 L954,364 L962,374 L962,426 L946,426 Z"/>
+          <path d="M982,374 L990,364 L998,374 L998,426 L982,426 Z"/>
+          <path d="M1018,374 L1026,364 L1034,374 L1034,426 L1018,426 Z"/>
+          <path d="M1054,374 L1062,364 L1070,374 L1070,426 L1054,426 Z"/>
+          <path d="M1090,374 L1098,364 L1106,374 L1106,426 L1090,426 Z"/>
+          <path d="M1126,374 L1134,364 L1142,374 L1142,426 L1126,426 Z"/>
+          <path d="M1162,374 L1170,364 L1178,374 L1178,426 L1162,426 Z"/>
+        </g>
+
+        <!-- Framing Trees (Left) -->
+        <g id="tree-left" transform="translate(88, 430)">
+          <path d="M-12,24 Q-8,-20 -14,-70 L14,-70 Q10,-20 14,24 Z" fill="#8C5D43" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="-38" cy="-86" r="46" fill="#6F9A6E" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="38" cy="-82" r="44" fill="#638E64" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="0" cy="-126" r="56" fill="#7EA97A" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="-18" cy="-140" r="24" fill="#93BA8D" opacity="0.55"/>
+        </g>
+        <g id="tree-left-small" transform="translate(215, 412) scale(0.72)">
+          <path d="M-10,20 L-8,-55 L8,-55 L10,20 Z" fill="#8C5D43" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="0" cy="-82" r="46" fill="#86AE80" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="-16" cy="-94" r="18" fill="#A0C49A" opacity="0.6"/>
+        </g>
+
+        <!-- Framing Trees (Right) -->
+        <g id="tree-right" transform="translate(1105, 436)">
+          <path d="M-12,24 Q-8,-20 -14,-74 L14,-74 Q10,-20 14,24 Z" fill="#8C5D43" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="-42" cy="-88" r="48" fill="#689468" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="36" cy="-82" r="42" fill="#5D8760" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="2" cy="-130" r="58" fill="#7BA678" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="-16" cy="-144" r="22" fill="#94BA8F" opacity="0.55"/>
+        </g>
+        <g id="tree-right-small" transform="translate(975, 412) scale(0.7)">
+          <path d="M-10,20 L-8,-55 L8,-55 L10,20 Z" fill="#8C5D43" stroke="#2E2320" stroke-width="2.5"/>
+          <circle cx="0" cy="-82" r="46" fill="#80A77C" stroke="#2E2320" stroke-width="2.5"/>
+        </g>
+
+        <!-- Cobblestone Path curving from porch to foreground -->
+        <path d="M552,438 Q560,486 522,535 Q490,578 525,650 L688,650 Q712,578 676,535 Q642,486 648,438 Z" fill="#E8D8BE" stroke="#2E2320" stroke-width="2" stroke-opacity="0.35"/>
+        <!-- Stepping stones -->
+        <g fill="#D7C3A3" stroke="#9C886C" stroke-width="1.5">
+          <ellipse cx="600" cy="462" rx="28" ry="8"/>
+          <ellipse cx="585" cy="490" rx="22" ry="7"/>
+          <ellipse cx="622" cy="500" rx="19" ry="6.5"/>
+          <ellipse cx="596" cy="528" rx="28" ry="8.5"/>
+          <ellipse cx="566" cy="558" rx="26" ry="8"/>
+          <ellipse cx="632" cy="566" rx="24" ry="7.5"/>
+          <ellipse cx="598" cy="602" rx="34" ry="9.5"/>
+        </g>
+      </g>
+
+      <!-- ================= THE HOUSE ("Nuestro Hogar") ================= -->
+      <g id="house-group" class="interactive-target">
+        <!-- Chimney smoke puffs layer -->
+        <g id="chimney-smoke"></g>
+
+        <!-- Chimney -->
+        <g id="chimney">
+          <rect x="698" y="160" width="44" height="78" rx="3" fill="#B86B55" stroke="#2E2320" stroke-width="2.8"/>
+          <rect x="692" y="152" width="56" height="14" rx="3" fill="#C97D66" stroke="#2E2320" stroke-width="2.8"/>
+          <line x1="698" y1="184" x2="742" y2="184" stroke="#8C4B39" stroke-width="1.6"/>
+          <line x1="698" y1="208" x2="742" y2="208" stroke="#8C4B39" stroke-width="1.6"/>
+          <line x1="720" y1="166" x2="720" y2="184" stroke="#8C4B39" stroke-width="1.6"/>
+        </g>
+
+        <!-- Main Cottage Body -->
+        <path d="M446,276 L754,276 L754,424 L446,424 Z" fill="url(#stuccoGrad)" stroke="#2E2320" stroke-width="3"/>
+        <!-- Soft side shading -->
+        <rect x="720" y="276" width="34" height="148" fill="#E4D1B0" opacity="0.55"/>
+
+        <!-- Porch Roof Overhang & Base -->
+        <polygon points="518,308 600,256 682,308" fill="#C96F53" stroke="#2E2320" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="524,308 600,262 676,308" fill="#F2E2C4" stroke="#2E2320" stroke-width="2"/>
+
+        <!-- Main Gabled Roof -->
+        <path d="M412,282 L600,152 L788,282 Q788,292 778,292 L422,292 Q412,292 412,282 Z" fill="url(#roofGrad)" stroke="#2E2320" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Shingle decorative lines -->
+        <g stroke="#964630" stroke-width="1.8" stroke-linecap="round" opacity="0.55">
+          <path d="M465,248 Q480,256 495,248 Q510,256 525,248 Q540,256 555,248"/>
+          <path d="M645,248 Q660,256 675,248 Q690,256 705,248 Q720,256 735,248"/>
+          <path d="M510,218 Q525,226 540,218 Q555,226 570,218"/>
+          <path d="M630,218 Q645,226 660,218 Q675,226 690,218"/>
+        </g>
+
+        <!-- Small Attic Round Window -->
+        <circle cx="600" cy="218" r="22" fill="#8CC5C4" stroke="#2E2320" stroke-width="2.5"/>
+        <circle id="win-attic-glow" cx="600" cy="218" r="18" fill="#FFE28F" opacity="0.25"/>
+        <line x1="600" y1="196" x2="600" y2="240" stroke="#FAF0DC" stroke-width="3"/>
+        <line x1="578" y1="218" x2="622" y2="218" stroke="#FAF0DC" stroke-width="3"/>
+
+        <!-- Porch Columns -->
+        <rect x="530" y="308" width="12" height="114" fill="#FAF0DC" stroke="#2E2320" stroke-width="2.5"/>
+        <rect x="658" y="308" width="12" height="114" fill="#FAF0DC" stroke="#2E2320" stroke-width="2.5"/>
+
+        <!-- Porch Steps -->
+        <rect x="524" y="412" width="152" height="14" rx="2" fill="#D9C5A3" stroke="#2E2320" stroke-width="2.5"/>
+        <rect x="514" y="426" width="172" height="14" rx="2" fill="#C9B28E" stroke="#2E2320" stroke-width="2.5"/>
+
+        <!-- Left Window with Sage/Teal Shutters & Flower Box -->
+        <g transform="translate(468, 326)">
+          <!-- Shutters -->
+          <rect x="-15" y="0" width="14" height="58" rx="2" fill="#69B3B2" stroke="#2E2320" stroke-width="2.2"/>
+          <rect x="49" y="0" width="14" height="58" rx="2" fill="#69B3B2" stroke="#2E2320" stroke-width="2.2"/>
+          <!-- Window Pane -->
+          <rect x="0" y="0" width="48" height="58" rx="3" fill="#B6DCE0" stroke="#2E2320" stroke-width="2.5"/>
+          <rect id="win-left-glow" x="2" y="2" width="44" height="54" rx="2" fill="#FFE082" opacity="0.22"/>
+          <!-- Curtains -->
+          <path d="M2,2 L16,2 Q12,30 4,56 L2,56 Z" fill="#FFFDF6" opacity="0.72"/>
+          <path d="M46,2 L32,2 Q36,30 44,56 L46,56 Z" fill="#FFFDF6" opacity="0.72"/>
+          <line x1="24" y1="0" x2="24" y2="58" stroke="#2E2320" stroke-width="2"/>
+          <line x1="0" y1="29" x2="48" y2="29" stroke="#2E2320" stroke-width="2"/>
+          <!-- Flower box -->
+          <rect x="-4" y="57" width="56" height="12" rx="3" fill="#9E6240" stroke="#2E2320" stroke-width="2"/>
+          <circle cx="8" cy="54" r="5" fill="#E98074"/>
+          <circle cx="20" cy="52" r="5.5" fill="#F4C95D"/>
+          <circle cx="32" cy="54" r="5" fill="#E98074"/>
+          <circle cx="42" cy="53" r="4.5" fill="#82B686"/>
+        </g>
+
+        <!-- Right Window with Sage/Teal Shutters & Flower Box -->
+        <g transform="translate(684, 326)">
+          <rect x="-15" y="0" width="14" height="58" rx="2" fill="#69B3B2" stroke="#2E2320" stroke-width="2.2"/>
+          <rect x="49" y="0" width="14" height="58" rx="2" fill="#69B3B2" stroke="#2E2320" stroke-width="2.2"/>
+          <rect x="0" y="0" width="48" height="58" rx="3" fill="#B6DCE0" stroke="#2E2320" stroke-width="2.5"/>
+          <rect id="win-right-glow" x="2" y="2" width="44" height="54" rx="2" fill="#FFE082" opacity="0.22"/>
+          <path d="M2,2 L16,2 Q12,30 4,56 L2,56 Z" fill="#FFFDF6" opacity="0.72"/>
+          <path d="M46,2 L32,2 Q36,30 44,56 L46,56 Z" fill="#FFFDF6" opacity="0.72"/>
+          <line x1="24" y1="0" x2="24" y2="58" stroke="#2E2320" stroke-width="2"/>
+          <line x1="0" y1="29" x2="48" y2="29" stroke="#2E2320" stroke-width="2"/>
+          <rect x="-4" y="57" width="56" height="12" rx="3" fill="#9E6240" stroke="#2E2320" stroke-width="2"/>
+          <circle cx="10" cy="54" r="5" fill="#F4C95D"/>
+          <circle cx="24" cy="52" r="5.5" fill="#E98074"/>
+          <circle cx="38" cy="54" r="5" fill="#F4C95D"/>
+        </g>
+
+        <!-- Doorway Opening & Golden Interior Glow -->
+        <path id="doorway-bg" d="M565,412 L565,362 Q565,329 600,329 Q635,329 635,362 L635,412 Z" fill="url(#interiorGlow)" stroke="#2E2320" stroke-width="3"/>
+        <!-- Light spilling onto porch when door opens -->
+        <polygon id="door-light-spill" points="566,412 634,412 678,480 522,480" fill="url(#doorSpill)" opacity="0"/>
+
+        <!-- Clip group for characters walking INSIDE the doorway -->
+        <g id="doorway-enter-layer" clip-path="url(#doorwayClip)"></g>
+
+        <!-- Hinged Walnut Front Door (pivots on left edge x=565) -->
+        <g id="front-door-hinge" transform="translate(565, 329)">
+          <g id="front-door-leaf">
+            <path d="M0,83 L0,33 Q0,0 35,0 Q70,0 70,33 L70,83 Z" fill="#8C583A" stroke="#2E2320" stroke-width="2.6"/>
+            <path d="M12,73 L12,35 Q12,12 35,12 Q58,12 58,35 L58,73 Z" fill="#77472C" stroke="#2E2320" stroke-width="1.6"/>
+            <!-- Door glass pane -->
+            <rect x="21" y="20" width="28" height="22" rx="4" fill="#FFE8A3" opacity="0.72" stroke="#2E2320" stroke-width="1.8"/>
+            <line x1="35" y1="20" x2="35" y2="42" stroke="#2E2320" stroke-width="1.5"/>
+            <!-- Brass doorknob -->
+            <circle cx="58" cy="54" r="4.2" fill="#E8BE67" stroke="#2E2320" stroke-width="1.5"/>
+          </g>
+        </g>
+
+        <!-- Porch Lantern -->
+        <g id="porch-lantern" transform="translate(646, 336)">
+          <circle id="lantern-glow" cx="6" cy="14" r="34" fill="url(#lanternHalo)" opacity="0.35"/>
+          <path d="M0,4 L12,4 L14,20 L-2,20 Z" fill="#FFE599" stroke="#2E2320" stroke-width="2"/>
+          <path d="M-2,4 L6,-2 L14,4 Z" fill="#3B3330" stroke="#2E2320" stroke-width="1.8"/>
+        </g>
+
+        <!-- Warm String Lights along porch eave -->
+        <path d="M526,312 Q563,324 600,312 Q637,324 674,312" fill="none" stroke="#2E2320" stroke-width="1.4" opacity="0.7"/>
+        <g id="string-lights">
+          <circle class="s-bulb" cx="542" cy="316" r="3.6" fill="#FFF0A8"/>
+          <circle class="s-bulb" cx="563" cy="320" r="3.6" fill="#FFD97D"/>
+          <circle class="s-bulb" cx="583" cy="317" r="3.6" fill="#FFF0A8"/>
+          <circle class="s-bulb" cx="617" cy="317" r="3.6" fill="#FFF0A8"/>
+          <circle class="s-bulb" cx="637" cy="320" r="3.6" fill="#FFD97D"/>
+          <circle class="s-bulb" cx="658" cy="316" r="3.6" fill="#FFF0A8"/>
+        </g>
+
+        <!-- "Nuestro Hogar" Wooden Plaque Sign -->
+        <g id="hogar-sign" transform="translate(600, 294)">
+          <g id="hogar-sign-inner">
+            <!-- Hanging ropes -->
+            <line x1="-46" y1="-16" x2="-46" y2="-4" stroke="#5A4235" stroke-width="2"/>
+            <line x1="46" y1="-16" x2="46" y2="-4" stroke="#5A4235" stroke-width="2"/>
+            <!-- Soft glow behind sign when active -->
+            <rect id="sign-glow" x="-72" y="-12" width="144" height="38" rx="14" fill="#FFE699" opacity="0"/>
+            <!-- Wooden plaque -->
+            <rect x="-66" y="-8" width="132" height="30" rx="8" fill="url(#woodPlaque)" stroke="#2E2320" stroke-width="2.5"/>
+            <rect x="-61" y="-3" width="122" height="20" rx="5" fill="none" stroke="#E8C69B" stroke-width="1" opacity="0.55"/>
+            <text x="0" y="13" text-anchor="middle" fill="#FFF7E4" font-size="20" font-weight="700" class="font-hand" letter-spacing="0.4">Nuestro Hogar</text>
+          </g>
+        </g>
+
+        <!-- Cozy Garden Bushes & Wildflowers flanking the house -->
+        <g fill="#6D9B6E" stroke="#2E2320" stroke-width="2.4">
+          <circle cx="445" cy="422" r="24"/>
+          <circle cx="472" cy="426" r="20"/>
+          <circle cx="500" cy="430" r="16"/>
+          <circle cx="755" cy="422" r="24"/>
+          <circle cx="728" cy="426" r="20"/>
+          <circle cx="700" cy="430" r="16"/>
+        </g>
+        <!-- Tiny flowers on bushes -->
+        <g>
+          <circle cx="440" cy="414" r="3.5" fill="#F4A4A4"/>
+          <circle cx="468" cy="420" r="3" fill="#FFE082"/>
+          <circle cx="748" cy="414" r="3.5" fill="#F4A4A4"/>
+          <circle cx="724" cy="422" r="3" fill="#FFE082"/>
+        </g>
+      </g>
+
+      <!-- ================= SOFT HUG HALO BEHIND COUPLE ================= -->
+      <circle id="hug-halo" cx="600" cy="512" r="145" fill="url(#hugHalo)" opacity="0" style="pointer-events:none;"/>
+
+      <!-- ================= CHARACTERS LAYER (Main Foreground & Path) ================= -->
+      <g id="characters-layer" class="interactive-target">
+        <!-- Ground Shadows -->
+        <ellipse id="shadow-ella" cx="240" cy="596" rx="28" ry="8" fill="#2E2320" opacity="0.18"/>
+        <ellipse id="shadow-el" cx="960" cy="596" rx="30" ry="8.5" fill="#2E2320" opacity="0.18"/>
+
+        <!-- Rear-view Walking Together Couple (shown in Phase 3 & 4) -->
+        <g id="couple-rear" opacity="0" style="pointer-events:none;">
+          <!-- Ella rear (left side) -->
+          <g id="rear-ella" transform="translate(-26, 8) scale(0.92)">
+            <!-- Legs -->
+            <g id="rear-ella-legL">
+              <rect x="-14" y="-54" width="12" height="48" rx="5" fill="#3B4C63" stroke="#2E2320" stroke-width="2.4"/>
+              <ellipse cx="-8" cy="-4" rx="7" ry="4" fill="#2B2423" stroke="#2E2320" stroke-width="2"/>
+            </g>
+            <g id="rear-ella-legR">
+              <rect x="2" y="-54" width="12" height="48" rx="5" fill="#3B4C63" stroke="#2E2320" stroke-width="2.4"/>
+              <ellipse cx="8" cy="-4" rx="7" ry="4" fill="#2B2423" stroke="#2E2320" stroke-width="2"/>
+            </g>
+            <!-- Outer Left Arm -->
+            <path d="M-19,-102 Q-28,-82 -24,-62" fill="none" stroke="#F8CFAF" stroke-width="9" stroke-linecap="round"/>
+            <path d="M-19,-102 Q-28,-82 -24,-62" fill="none" stroke="#2E2320" stroke-width="2.2" stroke-linecap="round" opacity="0.2"/>
+            <!-- Teal floral blouse back -->
+            <path d="M-21,-104 Q0,-108 21,-104 L24,-52 Q0,-46 -24,-52 Z" fill="#69B3B2" stroke="#2E2320" stroke-width="2.4"/>
+            <path d="M-21,-104 Q0,-108 21,-104 L24,-52 Q0,-46 -24,-52 Z" fill="url(#blouseFloral)"/>
+            <!-- Bare shoulders & thin black left strap -->
+            <rect x="-17" y="-114" width="34" height="12" rx="5" fill="#F8CFAF"/>
+            <line x1="-11" y1="-114" x2="-11" y2="-102" stroke="#261E1D" stroke-width="3"/>
+            <!-- Long dark wavy hair from behind -->
+            <path d="M-28,-132 Q-26,-168 0,-168 Q26,-168 28,-132 Q32,-104 24,-84 Q12,-76 0,-80 Q-14,-74 -25,-86 Q-32,-104 -28,-132 Z" fill="#261E1D" stroke="#2E2320" stroke-width="2.4"/>
+            <path d="M-12,-154 Q-16,-126 -10,-96" fill="none" stroke="#3D312F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M12,-152 Q16,-126 11,-98" fill="none" stroke="#3D312F" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- Él rear (right side) -->
+          <g id="rear-el" transform="translate(24, 8)">
+            <!-- Legs -->
+            <g id="rear-el-legL">
+              <rect x="-15" y="-58" width="13" height="52" rx="5" fill="#44484E" stroke="#2E2320" stroke-width="2.4"/>
+              <ellipse cx="-8" cy="-4" rx="8" ry="4.5" fill="#32353A" stroke="#2E2320" stroke-width="2"/>
+            </g>
+            <g id="rear-el-legR">
+              <rect x="2" y="-58" width="13" height="52" rx="5" fill="#44484E" stroke="#2E2320" stroke-width="2.4"/>
+              <ellipse cx="8" cy="-4" rx="8" ry="4.5" fill="#32353A" stroke="#2E2320" stroke-width="2"/>
+            </g>
+            <!-- Outer Right Arm -->
+            <path d="M22,-110 Q32,-88 28,-66" fill="none" stroke="#9EA3A6" stroke-width="11" stroke-linecap="round"/>
+            <!-- Grey collared shirt back -->
+            <path d="M-23,-114 L23,-114 L22,-54 L-22,-54 Z" rx="6" fill="#9EA3A6" stroke="#2E2320" stroke-width="2.4"/>
+            <path d="M-14,-118 L0,-112 L14,-118 L12,-110 L-12,-110 Z" fill="#8B9094" stroke="#2E2320" stroke-width="2"/>
+            <!-- Neck -->
+            <rect x="-7" y="-128" width="14" height="14" fill="#F4C8A8"/>
+            <!-- Messy wavy dark brown hair from behind -->
+            <path d="M-26,-142 Q-28,-172 0,-174 Q28,-172 26,-142 Q30,-130 20,-122 L-20,-122 Q-30,-130 -26,-142 Z" fill="#3D2A23" stroke="#2E2320" stroke-width="2.4"/>
+            <path d="M-14,-162 Q-4,-154 6,-160" fill="none" stroke="#593E33" stroke-width="3" stroke-linecap="round"/>
+            <path d="M-18,-146 Q-6,-138 10,-145" fill="none" stroke="#593E33" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- Clasped hands between them -->
+          <path d="M-8,-60 L8,-60" stroke="#F6CBAC" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="0" cy="-60" r="5" fill="#F6CBAC" stroke="#2E2320" stroke-width="1.8"/>
+        </g>
+
+        <!-- ================= FRONT / PROFILE CHARACTERS ================= -->
+        <!-- ELLA (Character 1 — Left) -->
+        <g id="char-ella" transform="translate(240, 588) scale(0.92)">
+          <!-- Back Hair -->
+          <g id="ella-hair-back">
+            <path d="M-30,-144 Q-36,-110 -31,-78 Q-20,-70 0,-74 Q20,-70 31,-78 Q36,-110 30,-144 Z" fill="#261E1D" stroke="#2E2320" stroke-width="2.4"/>
+          </g>
+
+          <!-- Back Arm (tucks behind Él during hug) -->
+          <g id="ella-arm-back" transform="translate(20, -104)">
+            <path d="M0,0 Q8,18 6,34" fill="none" stroke="#F8CFAF" stroke-width="9" stroke-linecap="round"/>
+            <path d="M0,0 Q8,18 6,34" fill="none" stroke="#2E2320" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
+          </g>
+
+          <!-- Legs -->
+          <g id="ella-leg-back" transform="translate(-8, -54)">
+            <rect x="-6" y="0" width="12" height="50" rx="5" fill="#324155" stroke="#2E2320" stroke-width="2.4"/>
+            <ellipse cx="1" cy="51" rx="8" ry="4" fill="#261E1D" stroke="#2E2320" stroke-width="2"/>
+          </g>
+          <g id="ella-leg-front" transform="translate(8, -54)">
+            <rect x="-6" y="0" width="12" height="50" rx="5" fill="#3B4C63" stroke="#2E2320" stroke-width="2.4"/>
+            <ellipse cx="2" cy="51" rx="8" ry="4" fill="#261E1D" stroke="#2E2320" stroke-width="2"/>
+          </g>
+
+          <!-- Torso / Off-the-shoulder teal floral blouse -->
+          <g id="ella-torso">
+            <!-- Skin chest & shoulders -->
+            <path d="M-19,-118 L19,-118 L21,-102 L-21,-102 Z" fill="#F8CFAF" stroke="#2E2320" stroke-width="2.2"/>
+            <!-- Thin black left shoulder strap -->
+            <line x1="11" y1="-118" x2="11" y2="-102" stroke="#261E1D" stroke-width="3.2"/>
+            <!-- Blouse main body -->
+            <path d="M-21,-104 Q0,-98 21,-104 L24,-52 Q0,-46 -24,-52 Z" fill="#69B3B2" stroke="#2E2320" stroke-width="2.4"/>
+            <path d="M-21,-104 Q0,-98 21,-104 L24,-52 Q0,-46 -24,-52 Z" fill="url(#blouseFloral)"/>
+            <!-- Smocked ruffled top edge -->
+            <path d="M-22,-104 Q-14,-99 -7,-103 Q0,-99 7,-103 Q14,-99 22,-104" fill="none" stroke="#3D7879" stroke-width="2" stroke-linecap="round"/>
+            <path d="M-20,-96 Q0,-92 20,-96" fill="none" stroke="#4F8F91" stroke-width="1.4" opacity="0.7"/>
+          </g>
+
+          <!-- Head Group (tilts gently during hug) -->
+          <g id="ella-head" transform="translate(0, -142)">
+            <!-- Neck -->
+            <rect x="-6" y="14" width="12" height="16" fill="#F8CFAF" stroke="#2E2320" stroke-width="2"/>
+            <!-- Face -->
+            <ellipse cx="0" cy="-2" rx="26" ry="28" fill="#F8CFAF" stroke="#2E2320" stroke-width="2.4"/>
+            <!-- Rosy blush -->
+            <ellipse id="ella-blush-l" cx="-13" cy="6" rx="6" ry="3.2" fill="#EFA093" opacity="0.48"/>
+            <ellipse id="ella-blush-r" cx="14" cy="6" rx="6" ry="3.2" fill="#EFA093" opacity="0.48"/>
+
+            <!-- Eyes (normal + blinking/happy arcs) -->
+            <g id="ella-eyes-open">
+              <!-- Left eye -->
+              <ellipse cx="-9" cy="-2" rx="4.6" ry="5.2" fill="#3A2520"/>
+              <circle cx="-7.5" cy="-4" r="1.6" fill="#FFF"/>
+              <path d="M-15,-5 Q-9,-9 -4,-5" fill="none" stroke="#261E1D" stroke-width="2" stroke-linecap="round"/>
+              <!-- Right eye -->
+              <ellipse cx="10" cy="-2" rx="4.6" ry="5.2" fill="#3A2520"/>
+              <circle cx="11.5" cy="-4" r="1.6" fill="#FFF"/>
+              <path d="M5,-5 Q10,-9 16,-5" fill="none" stroke="#261E1D" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g id="ella-eyes-happy" opacity="0">
+              <path d="M-14,-1 Q-9,-7 -4,-1" fill="none" stroke="#261E1D" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M5,-1 Q10,-7 15,-1" fill="none" stroke="#261E1D" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Eyebrows -->
+            <path d="M-15,-11 Q-9,-14 -4,-11" fill="none" stroke="#261E1D" stroke-width="2" stroke-linecap="round"/>
+            <path d="M5,-11 Q10,-14 16,-11" fill="none" stroke="#261E1D" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Nose -->
+            <path d="M1,1 Q3,5 0,6" fill="none" stroke="#C99678" stroke-width="1.6" stroke-linecap="round"/>
+
+            <!-- Warm Red Smiling Lips -->
+            <path d="M-7,12 Q1,19 8,12 Q1,14 -7,12 Z" fill="#BC483B" stroke="#2E2320" stroke-width="1.3" stroke-linejoin="round"/>
+
+            <!-- Signature Gold Rounded-Square Glasses -->
+            <g fill="rgba(255,255,255,0.16)" stroke="#B88E56" stroke-width="2.2">
+              <rect x="-20" y="-10" width="19" height="16" rx="5.5"/>
+              <rect x="2" y="-10" width="19" height="16" rx="5.5"/>
+              <path d="M-1,-3 Q0.5,-5 2,-3" fill="none" stroke-width="2"/>
+            </g>
+            <!-- Subtle lens reflection -->
+            <line x1="-16" y1="-7" x2="-12" y2="-2" stroke="#FFF" stroke-width="1.4" opacity="0.55" stroke-linecap="round"/>
+            <line x1="6" y1="-7" x2="10" y2="-2" stroke="#FFF" stroke-width="1.4" opacity="0.55" stroke-linecap="round"/>
+
+            <!-- Front Wavy Hair framing face -->
+            <path d="M-28,-2 Q-30,-34 0,-36 Q30,-34 28,-2 Q26,-20 12,-24 Q0,-26 -1,-21 Q-2,-26 -14,-24 Q-26,-20 -28,-2 Z" fill="#261E1D" stroke="#2E2320" stroke-width="2"/>
+            <path d="M-27,-4 Q-32,16 -24,34" fill="none" stroke="#261E1D" stroke-width="8" stroke-linecap="round"/>
+            <path d="M27,-4 Q32,16 24,34" fill="none" stroke="#261E1D" stroke-width="8" stroke-linecap="round"/>
+            <path d="M-16,-28 Q-8,-32 -2,-26" fill="none" stroke="#3D312F" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M6,-28 Q14,-32 20,-24" fill="none" stroke="#3D312F" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          <!-- Front Arm (puffy 3/4 sleeve + arm wrapping around Él during hug) -->
+          <g id="ella-arm-front" transform="translate(-18, -104)">
+            <path d="M0,0 Q-10,12 -6,28" fill="none" stroke="#69B3B2" stroke-width="14" stroke-linecap="round"/>
+            <path d="M0,0 Q-10,12 -6,28" fill="none" stroke="#2E2320" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+            <path d="M-6,26 Q-4,38 4,44" fill="none" stroke="#F8CFAF" stroke-width="8.5" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- ÉL (Character 2 — Right) -->
+        <g id="char-el" transform="translate(960, 588)">
+          <!-- Back Arm -->
+          <g id="el-arm-back" transform="translate(-22, -110)">
+            <path d="M0,0 Q-8,20 -6,42" fill="none" stroke="#8B9094" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="-6" cy="44" r="4.5" fill="#F4C8A8" stroke="#2E2320" stroke-width="1.8"/>
+          </g>
+
+          <!-- Legs -->
+          <g id="el-leg-back" transform="translate(-9, -58)">
+            <rect x="-6.5" y="0" width="13" height="54" rx="5" fill="#3B3E44" stroke="#2E2320" stroke-width="2.4"/>
+            <ellipse cx="-1" cy="55" rx="9" ry="4.5" fill="#2E3138" stroke="#2E2320" stroke-width="2"/>
+          </g>
+          <g id="el-leg-front" transform="translate(9, -58)">
+            <rect x="-6.5" y="0" width="13" height="54" rx="5" fill="#44484E" stroke="#2E2320" stroke-width="2.4"/>
+            <ellipse cx="-1" cy="55" rx="9" ry="4.5" fill="#2E3138" stroke="#2E2320" stroke-width="2"/>
+          </g>
+
+          <!-- Torso / Button-up Grey Collared Shirt -->
+          <g id="el-torso">
+            <path d="M-23,-114 L23,-114 L22,-54 L-22,-54 Z" fill="#9EA3A6" stroke="#2E2320" stroke-width="2.4"/>
+            <!-- Button placket -->
+            <line x1="0" y1="-114" x2="0" y2="-54" stroke="#6E7378" stroke-width="1.6"/>
+            <circle cx="-3" cy="-98" r="1.6" fill="#595E63"/>
+            <circle cx="-3" cy="-82" r="1.6" fill="#595E63"/>
+            <circle cx="-3" cy="-66" r="1.6" fill="#595E63"/>
+            <!-- Chest pocket (his left / viewer's right) -->
+            <rect x="6" y="-96" width="11" height="12" rx="1.5" fill="#8B9094" stroke="#595E63" stroke-width="1.3"/>
+            <!-- Folded collar -->
+            <path d="M-12,-116 L0,-106 L12,-116 L15,-108 L4,-103 L0,-108 L-4,-103 L-15,-108 Z" fill="#B0B5B8" stroke="#2E2320" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Head Group -->
+          <g id="el-head" transform="translate(0, -148)">
+            <!-- Neck -->
+            <rect x="-7" y="16" width="14" height="18" fill="#F4C8A8" stroke="#2E2320" stroke-width="2"/>
+            <!-- Face -->
+            <ellipse cx="0" cy="-2" rx="25" ry="28" fill="#F4C8A8" stroke="#2E2320" stroke-width="2.4"/>
+            <!-- Rosy blush during hug -->
+            <ellipse id="el-blush-l" cx="-13" cy="6" rx="5.5" ry="2.8" fill="#EFA093" opacity="0.22"/>
+            <ellipse id="el-blush-r" cx="13" cy="6" rx="5.5" ry="2.8" fill="#EFA093" opacity="0.22"/>
+
+            <!-- Small dark mole / beauty mark on his left cheek (viewer's right) -->
+            <circle cx="16" cy="5" r="1.5" fill="#3D2A23"/>
+
+            <!-- Eyes -->
+            <g id="el-eyes-open">
+              <ellipse cx="-10" cy="-3" rx="4.2" ry="4.4" fill="#3D2A23"/>
+              <circle cx="-9" cy="-4.5" r="1.4" fill="#FFF"/>
+              <ellipse cx="9" cy="-3" rx="4.2" ry="4.4" fill="#3D2A23"/>
+              <circle cx="10" cy="-4.5" r="1.4" fill="#FFF"/>
+            </g>
+            <g id="el-eyes-happy" opacity="0">
+              <path d="M-14,-2 Q-10,-8 -5,-2" fill="none" stroke="#2E2320" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M4,-2 Q9,-8 14,-2" fill="none" stroke="#2E2320" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Thicker dark curved eyebrows -->
+            <path d="M-16,-12 Q-10,-16 -4,-12" fill="none" stroke="#2E2320" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M3,-12 Q9,-16 15,-12" fill="none" stroke="#2E2320" stroke-width="2.6" stroke-linecap="round"/>
+
+            <!-- Nose -->
+            <path d="M-1,1 Q-3,5 0,6" fill="none" stroke="#C49070" stroke-width="1.6" stroke-linecap="round"/>
+
+            <!-- Big bright cheerful open-toothed smile -->
+            <path d="M-10,11 Q0,20 10,11 Z" fill="#FFFFFF" stroke="#2E2320" stroke-width="1.6" stroke-linejoin="round"/>
+
+            <!-- SIGNATURE: Two symmetrical silver snake-bites lip piercings -->
+            <g id="snake-bites">
+              <circle cx="-9" cy="18.2" r="2.2" fill="#D0D7DE" stroke="#2E2320" stroke-width="1.1"/>
+              <circle cx="-9.6" cy="17.6" r="0.7" fill="#FFFFFF"/>
+              <circle cx="9" cy="18.2" r="2.2" fill="#D0D7DE" stroke="#2E2320" stroke-width="1.1"/>
+              <circle cx="8.4" cy="17.6" r="0.7" fill="#FFFFFF"/>
+            </g>
+
+            <!-- Semi-rimless dark browline rectangular glasses -->
+            <g>
+              <rect x="-19" y="-10" width="17" height="13" rx="3" fill="rgba(255,255,255,0.14)" stroke="#6D727A" stroke-width="1.1"/>
+              <rect x="2" y="-10" width="17" height="13" rx="3" fill="rgba(255,255,255,0.14)" stroke="#6D727A" stroke-width="1.1"/>
+              <!-- Bold browline top -->
+              <path d="M-21,-7 Q-10.5,-12 -1,-8 L2,-8 Q10.5,-12 21,-7" fill="none" stroke="#2E3138" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-15" y1="-7" x2="-12" y2="-2" stroke="#FFF" stroke-width="1.2" opacity="0.5"/>
+              <line x1="6" y1="-7" x2="9" y2="-2" stroke="#FFF" stroke-width="1.2" opacity="0.5"/>
+            </g>
+
+            <!-- Short messy/tousled wavy dark brown hair -->
+            <path d="M-26,-6 Q-32,-20 -24,-30 Q-18,-42 -2,-38 Q12,-46 24,-34 Q34,-24 27,-8 Q24,-18 14,-20 Q4,-10 -6,-22 Q-16,-14 -26,-6 Z" fill="#3D2A23" stroke="#2E2320" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M-12,-32 Q-2,-26 8,-33" fill="none" stroke="#593E33" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M-20,-22 Q-10,-18 -4,-26" fill="none" stroke="#593E33" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Front Arm (wraps visibly around Ella during hug!) -->
+          <g id="el-arm-front" transform="translate(20, -110)">
+            <path d="M0,0 Q8,18 6,42" fill="none" stroke="#9EA3A6" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="6" cy="44" r="4.8" fill="#F4C8A8" stroke="#2E2320" stroke-width="1.8"/>
+          </g>
+        </g>
+
+        <!-- Hug overlapping arm overlay (makes the embrace look warm & cohesive) -->
+        <g id="hug-arms-overlay" opacity="0" style="pointer-events:none;">
+          <!-- Él's warm arm wrapping around Ella's shoulders -->
+          <path d="M622,482 Q600,492 562,486" fill="none" stroke="#9EA3A6" stroke-width="13" stroke-linecap="round"/>
+          <path d="M622,482 Q600,492 562,486" fill="none" stroke="#2E2320" stroke-width="2.2" stroke-linecap="round" opacity="0.28"/>
+          <circle cx="560" cy="486" r="5.5" fill="#F4C8A8" stroke="#2E2320" stroke-width="1.8"/>
+          <!-- Ella's hand resting warmly on Él's shoulder -->
+          <path d="M578,494 Q600,502 624,492" fill="none" stroke="#69B3B2" stroke-width="11" stroke-linecap="round"/>
+          <circle cx="626" cy="491" r="4.8" fill="#F8CFAF" stroke="#2E2320" stroke-width="1.8"/>
+        </g>
+      </g>
+
+      <!-- ================= PARTICLES (Hearts, Petals, Fireflies, Stars) ================= -->
+      <g id="particles-layer" style="pointer-events:none;"></g>
+    </svg>
+  </div>
+
+  <!-- Top-Left Title Badge -->
+  <header class="fixed top-4 left-4 z-30 glass-pill rounded-2xl px-4 py-2.5 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-inner" style="background: var(--accent);">
+      ♥
+    </div>
+    <div>
+      <h1 class="font-hand text-2xl leading-none font-bold tracking-wide">Nuestro Hogar</h1>
+      <p id="scene-status" class="text-xs font-semibold opacity-80 mt-0.5">Escena 1: Acercándose...</p>
+    </div>
+  </header>
+
+  <!-- Top-Right Atmospheric Theme Toggle -->
+  <div class="fixed top-4 right-4 z-30 glass-pill rounded-full p-1.5 flex items-center gap-1" role="group" aria-label="Tema del cielo">
+    <button class="ctrl-btn px-3 py-1.5 text-xs font-semibold" data-theme-btn="dia" id="btn-theme-dia">☀️ Día</button>
+    <button class="ctrl-btn px-3 py-1.5 text-xs font-semibold" data-theme-btn="atardecer" id="btn-theme-atardecer">🌅 Atardecer</button>
+    <button class="ctrl-btn px-3 py-1.5 text-xs font-semibold" data-theme-btn="noche" id="btn-theme-noche">🌙 Noche</button>
+  </div>
+
+  <!-- Floating Toast Message -->
+  <div id="toast" class="glass-pill rounded-full px-5 py-2 text-sm font-semibold shadow-lg">
+    Donde estés tú, es nuestro hogar ♥
+  </div>
+
+  <!-- Bottom Floating Control Bar -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl glass-pill rounded-3xl px-4 py-3 flex flex-col gap-2" aria-label="Controles de animación">
+    <!-- Timeline Scrubber & Phase Markers -->
+    <div class="flex flex-col gap-1">
+      <input type="range" id="scrubber" class="scrubber" min="0" max="1000" value="0" aria-label="Línea de tiempo de la animación" />
+      <div class="flex justify-between text-[11px] font-semibold opacity-80 px-0.5">
+        <button class="phase-dot hover:opacity-100 transition cursor-pointer" data-jump="0">Acercándose</button>
+        <button class="phase-dot hover:opacity-100 transition cursor-pointer" data-jump="0.30">El abrazo</button>
+        <button class="phase-dot hover:opacity-100 transition cursor-pointer" data-jump="0.60">Hacia la puerta</button>
+        <button class="phase-dot hover:opacity-100 transition cursor-pointer" data-jump="0.80">Nuestro Hogar</button>
+      </div>
+    </div>
+
+    <!-- Playback Controls Row -->
+    <div class="flex items-center justify-between gap-2 pt-0.5">
+      <div class="flex items-center gap-2">
+        <button id="btn-play" class="ctrl-btn w-10 h-10 text-white shadow-md" style="background: var(--accent);" title="Reproducir / Pausar (Espacio)" aria-label="Reproducir o pausar">
+          <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="hidden ml-0.5"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button id="btn-replay" class="ctrl-btn w-9 h-9 bg-black/5 hover:bg-black/10" title="Reiniciar" aria-label="Reiniciar animación">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button id="btn-loop" class="ctrl-btn px-3 h-9 text-xs font-semibold bg-black/5" title="Bucle" aria-label="Alternar bucle">
+          🔁 Bucle
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center bg-black/5 rounded-full p-0.5 text-xs font-semibold">
+          <button class="ctrl-btn px-2 py-1 speed-btn" data-speed="0.5">0.5x</button>
+          <button class="ctrl-btn px-2 py-1 speed-btn" data-speed="1">1x</button>
+          <button class="ctrl-btn px-2 py-1 speed-btn" data-speed="1.5">1.5x</button>
+        </div>
+        <button id="btn-sound" class="ctrl-btn w-9 h-9 bg-black/5" title="Sonido suave (celesta)" aria-label="Alternar sonido">
+          <span id="sound-icon">🔇</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      // ================== STATE & DOM REFERENCES ==================
+      const DURATION = 14000; // ~14 seconds total loop
+      let progress = 0;       // 0.0 -> 1.0
+      let isPlaying = true;
+      let isLooping = true;
+      let speed = 1;
+      let soundEnabled = false;
+      let currentTheme = 'dia';
+      let lastTime = performance.now();
+      let toastTimer = null;
+      let audioCtx = null;
+      let playedHugChord = false;
+      let playedHomeChord = false;
+
+      const body = document.body;
+      const svg = document.getElementById('scene');
+      const scrubber = document.getElementById('scrubber');
+      const statusEl = document.getElementById('scene-status');
+      const btnPlay = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const btnReplay = document.getElementById('btn-replay');
+      const btnLoop = document.getElementById('btn-loop');
+      const btnSound = document.getElementById('btn-sound');
+      const soundIcon = document.getElementById('sound-icon');
+      const toastEl = document.getElementById('toast');
+
+      const charElla = document.getElementById('char-ella');
+      const charEl = document.getElementById('char-el');
+      const shadowElla = document.getElementById('shadow-ella');
+      const shadowEl = document.getElementById('shadow-el');
+      const ellaLegF = document.getElementById('ella-leg-front');
+      const ellaLegB = document.getElementById('ella-leg-back');
+      const ellaArmF = document.getElementById('ella-arm-front');
+      const ellaHead = document.getElementById('ella-head');
+      const ellaEyesOpen = document.getElementById('ella-eyes-open');
+      const ellaEyesHappy = document.getElementById('ella-eyes-happy');
+      const ellaBlushL = document.getElementById('ella-blush-l');
+      const ellaBlushR = document.getElementById('ella-blush-r');
+
+      const elLegF = document.getElementById('el-leg-front');
+      const elLegB = document.getElementById('el-leg-back');
+      const elArmF = document.getElementById('el-arm-front');
+      const elHead = document.getElementById('el-head');
+      const elEyesOpen = document.getElementById('el-eyes-open');
+      const elEyesHappy = document.getElementById('el-eyes-happy');
+      const elBlushL = document.getElementById('el-blush-l');
+      const elBlushR = document.getElementById('el-blush-r');
+
+      const hugHalo = document.getElementById('hug-halo');
+      const hugOverlay = document.getElementById('hug-arms-overlay');
+      const coupleRear = document.getElementById('couple-rear');
+      const rearEllaLegL = document.getElementById('rear-ella-legL');
+      const rearEllaLegR = document.getElementById('rear-ella-legR');
+      const rearElLegL = document.getElementById('rear-el-legL');
+      const rearElLegR = document.getElementById('rear-el-legR');
+      const doorwayEnterLayer = document.getElementById('doorway-enter-layer');
+      const charactersLayer = document.getElementById('characters-layer');
+
+      const doorLeaf = document.getElementById('front-door-leaf');
+      const doorSpill = document.getElementById('door-light-spill');
+      const winLeftGlow = document.getElementById('win-left-glow');
+      const winRightGlow = document.getElementById('win-right-glow');
+      const winAtticGlow = document.getElementById('win-attic-glow');
+      const lanternGlow = document.getElementById('lantern-glow');
+      const hogarSignInner = document.getElementById('hogar-sign-inner');
+      const signGlow = document.getElementById('sign-glow');
+      const particlesLayer = document.getElementById('particles-layer');
+      const chimneySmoke = document.getElementById('chimney-smoke');
+
+      // Populate twinkling night stars
+      const starsGroup = document.getElementById('stars-group');
+      for (let i = 0; i < 42; i++) {
+        const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        star.setAttribute('cx', (Math.random() * 1160 + 20).toFixed(1));
+        star.setAttribute('cy', (Math.random() * 260 + 18).toFixed(1));
+        star.setAttribute('r', (Math.random() * 1.8 + 0.8).toFixed(1));
+        star.setAttribute('fill', '#FFF8DC');
+        star.setAttribute('class', 'star-twinkle');
+        star.style.animationDelay = `${(Math.random() * 3).toFixed(2)}s`;
+        starsGroup.appendChild(star);
+      }
+
+      // ================== HELPERS ==================
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      // ================== WEB AUDIO (Optional Gentle Celesta) ==================
+      function playChord(notes) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.001, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.08 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 1.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 1.5);
+          });
+        } catch (e) { /* Ignore audio restrictions */ }
+      }
+
+      // ================== PARTICLE SYSTEM ==================
+      const particles = [];
+
+      function spawnHeart(x, y, scale = 1, color = null) {
+        const colors = ['#F08A9B', '#F4A261', '#E98074', '#FFE082', '#F7B7C4'];
+        const c = color || colors[Math.floor(Math.random() * colors.length)];
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        el.setAttribute('d', 'M0,4 C-6,-3 -12,2 -12,8 C-12,15 0,21 0,21 C0,21 12,15 12,8 C12,2 6,-3 0,4 Z');
+        el.setAttribute('fill', c);
+        el.setAttribute('opacity', '0.92');
+        particlesLayer.appendChild(el);
+        particles.push({
+          el, x, y,
+          vx: (Math.random() - 0.5) * 38,
+          vy: -42 - Math.random() * 44,
+          life: 0,
+          maxLife: 1.8 + Math.random() * 1.1,
+          scale: (0.65 + Math.random() * 0.55) * scale,
+          rot: (Math.random() - 0.5) * 28,
+          kind: 'heart'
+        });
+      }
+
+      function spawnSparkle(x, y, color = '#FFE58F') {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        el.setAttribute('r', (2 + Math.random() * 3).toFixed(1));
+        el.setAttribute('fill', color);
+        particlesLayer.appendChild(el);
+        particles.push({
+          el, x, y,
+          vx: (Math.random() - 0.5) * 55,
+          vy: -25 - Math.random() * 35,
+          life: 0,
+          maxLife: 1.1 + Math.random() * 0.7,
+          scale: 1,
+          rot: 0,
+          kind: 'sparkle'
+        });
+      }
+
+      function spawnSmokePuff(isHeart = false) {
+        const x = 720 + (Math.random() - 0.5) * 10;
+        const y = 148;
+        let el;
+        if (isHeart) {
+          el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          el.setAttribute('d', 'M0,2 C-4,-2 -8,1 -8,5 C-8,9 0,13 0,13 C0,13 8,9 8,5 C8,1 4,-2 0,2 Z');
+          el.setAttribute('fill', currentTheme === 'noche' ? '#F8C4C8' : '#F4A6AC');
+        } else {
+          el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          el.setAttribute('r', '10');
+          el.setAttribute('fill', currentTheme === 'noche' ? '#CFD8E8' : '#FFFBF0');
+        }
+        el.setAttribute('opacity', '0.78');
+        chimneySmoke.appendChild(el);
+        particles.push({
+          el, x, y,
+          vx: 10 + Math.random() * 14,
+          vy: -24 - Math.random() * 12,
+          life: 0,
+          maxLife: 3.4,
+          scale: isHeart ? 0.9 : 0.85,
+          rot: 0,
+          kind: 'smoke'
+        });
+      }
+
+      function updateParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            p.el.remove();
+            particles.splice(i, 1);
+            continue;
+          }
+          const t = p.life / p.maxLife;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.kind === 'heart') {
+            p.vx += Math.sin(p.life * 5) * 18 * dt;
+            const s = p.scale * (0.7 + 0.5 * Math.sin(t * Math.PI));
+            p.el.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot}) scale(${s.toFixed(2)})`);
+            p.el.setAttribute('opacity', (1 - t * t).toFixed(2));
+          } else if (p.kind === 'smoke') {
+            const s = p.scale * (0.8 + t * 1.4);
+            p.el.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(${s.toFixed(2)})`);
+            p.el.setAttribute('opacity', ((1 - t) * 0.65).toFixed(2));
+          } else {
+            p.el.setAttribute('cx', p.x.toFixed(1));
+            p.el.setAttribute('cy', p.y.toFixed(1));
+            p.el.setAttribute('opacity', (1 - t).toFixed(2));
+          }
+        }
+      }
+
+      // ================== ANIMATION TIMELINE RENDERER ==================
+      let heartTimer = 0;
+      let smokeTimer = 0;
+      let blinkTimer = 0;
+
+      function renderScene(p, timeSec, dt) {
+        // Gentle drifting clouds & birds
+        document.getElementById('cloud-1').setAttribute('transform', `translate(${(140 + Math.sin(timeSec * 0.12) * 38).toFixed(1)}, 108)`);
+        document.getElementById('cloud-2').setAttribute('transform', `translate(${(740 - Math.sin(timeSec * 0.1) * 32).toFixed(1)}, 84) scale(0.85)`);
+        document.getElementById('cloud-3').setAttribute('transform', `translate(${(460 + Math.cos(timeSec * 0.15) * 28).toFixed(1)}, 150) scale(0.65)`);
+        document.getElementById('bird-1').setAttribute('transform', `translate(${((timeSec * 22) % 1300 - 50).toFixed(1)}, ${(128 + Math.sin(timeSec * 2) * 6).toFixed(1)}) scale(0.7)`);
+
+        // Periodic chimney smoke
+        smokeTimer += dt;
+        if (smokeTimer > 1.35) {
+          smokeTimer = 0;
+          spawnSmokePuff(p >= 0.78);
+        }
+
+        // Natural blinking in phase 1
+        blinkTimer = (blinkTimer + dt) % 4.2;
+        const isBlink = blinkTimer > 4.02;
+
+        // Ensure rear couple is in the right layer (main vs doorway clipped)
+        if (p < 0.80 && coupleRear.parentNode !== charactersLayer) {
+          charactersLayer.appendChild(coupleRear);
+        } else if (p >= 0.80 && coupleRear.parentNode !== doorwayEnterLayer) {
+          doorwayEnterLayer.appendChild(coupleRear);
+        }
+
+        // Update theme-dependent window & lantern base glows
+        const themeGlowBase = currentTheme === 'noche' ? 0.88 : (currentTheme === 'atardecer' ? 0.55 : 0.22);
+
+        // Reset defaults
+        let doorAngleScale = 1;
+        let spillOp = 0;
+        let signPulse = 1;
+        let signGlowOp = 0;
+        let extraWindowGlow = 0;
+
+        // ---------------- PHASE 1: ACERCÁNDOSE (0% - 28%) ----------------
+        if (p < 0.28) {
+          const t = easeInOut(p / 0.28);
+          statusEl.textContent = 'Escena 1: Acercándose...';
+          updatePhaseHighlight(0);
+
+          const xElla = lerp(240, 558, t);
+          const xEl = lerp(960, 642, t);
+          const walkCycle = Math.sin(timeSec * 8.5);
+          const bounce = Math.abs(Math.cos(timeSec * 8.5)) * -5;
+
+          charElla.setAttribute('opacity', '1');
+          charEl.setAttribute('opacity', '1');
+          shadowElla.setAttribute('opacity', '0.18');
+          shadowEl.setAttribute('opacity', '0.18');
+          coupleRear.setAttribute('opacity', '0');
+          hugOverlay.setAttribute('opacity', '0');
+          hugHalo.setAttribute('opacity', '0');
+
+          charElla.setAttribute('transform', `translate(${xElla.toFixed(1)}, ${(588 + bounce).toFixed(1)}) scale(0.92)`);
+          charEl.setAttribute('transform', `translate(${xEl.toFixed(1)}, ${(588 + bounce).toFixed(1)})`);
+          shadowElla.setAttribute('cx', xElla.toFixed(1));
+          shadowEl.setAttribute('cx', xEl.toFixed(1));
+
+          // Leg & arm swing
+          ellaLegF.setAttribute('transform', `translate(8, -54) rotate(${(walkCycle * 18).toFixed(1)})`);
+          ellaLegB.setAttribute('transform', `translate(-8, -54) rotate(${(-walkCycle * 18).toFixed(1)})`);
+          ellaArmF.setAttribute('transform', `translate(-18, -104) rotate(${(-walkCycle * 16).toFixed(1)})`);
+          elLegF.setAttribute('transform', `translate(9, -58) rotate(${(-walkCycle * 18).toFixed(1)})`);
+          elLegB.setAttribute('transform', `translate(-9, -58) rotate(${(walkCycle * 18).toFixed(1)})`);
+          elArmF.setAttribute('transform', `translate(20, -110) rotate(${(walkCycle * 16).toFixed(1)})`);
+
+          ellaHead.setAttribute('transform', 'translate(0, -142) rotate(0)');
+          elHead.setAttribute('transform', 'translate(0, -148) rotate(0)');
+          ellaEyesOpen.setAttribute('opacity', isBlink ? '0' : '1');
+          ellaEyesHappy.setAttribute('opacity', isBlink ? '1' : '0');
+          elEyesOpen.setAttribute('opacity', isBlink ? '0' : '1');
+          elEyesHappy.setAttribute('opacity', isBlink ? '1' : '0');
+          ellaBlushL.setAttribute('opacity', '0.45');
+          ellaBlushR.setAttribute('opacity', '0.45');
+          elBlushL.setAttribute('opacity', '0.22');
+          elBlushR.setAttribute('opacity', '0.22');
+
+        // ---------------- PHASE 2: EL ABRAZO (28% - 58%) ----------------
+        } else if (p < 0.58) {
+          const local = (p - 0.28) / 0.30;
+          const embraceIn = easeOut(clamp(local / 0.25));
+          const embraceOut = local > 0.82 ? easeInOut((local - 0.82) / 0.18) : 0;
+          const hugAmt = embraceIn * (1 - embraceOut * 0.45);
+
+          statusEl.textContent = 'Escena 2: Un abrazo cálido ♥';
+          updatePhaseHighlight(1);
+
+          if (!playedHugChord) {
+            playedHugChord = true;
+            playChord([523.25, 659.25, 783.99, 1046.5]); // C major celesta
+          }
+
+          const xElla = lerp(558, 578, hugAmt);
+          const xEl = lerp(642, 622, hugAmt);
+          const sway = Math.sin(timeSec * 2.6) * 1.8 * hugAmt;
+
+          charElla.setAttribute('opacity', '1');
+          charEl.setAttribute('opacity', '1');
+          shadowElla.setAttribute('opacity', '0.2');
+          shadowEl.setAttribute('opacity', '0.2');
+          coupleRear.setAttribute('opacity', '0');
+
+          charElla.setAttribute('transform', `translate(${(xElla + sway).toFixed(1)}, 588) scale(0.92)`);
+          charEl.setAttribute('transform', `translate(${(xEl + sway).toFixed(1)}, 588)`);
+          shadowElla.setAttribute('cx', xElla.toFixed(1));
+          shadowEl.setAttribute('cx', xEl.toFixed(1));
+
+          // Standing calm legs
+          ellaLegF.setAttribute('transform', 'translate(8, -54) rotate(0)');
+          ellaLegB.setAttribute('transform', 'translate(-8, -54) rotate(0)');
+          elLegF.setAttribute('transform', 'translate(9, -58) rotate(0)');
+          elLegB.setAttribute('transform', 'translate(-9, -58) rotate(0)');
+
+          // Tender head tilt & happy closed eyes
+          ellaHead.setAttribute('transform', `translate(0, -142) rotate(${(hugAmt * 11).toFixed(1)})`);
+          elHead.setAttribute('transform', `translate(0, -148) rotate(${(hugAmt * -10).toFixed(1)})`);
+          ellaEyesOpen.setAttribute('opacity', hugAmt > 0.35 ? '0' : '1');
+          ellaEyesHappy.setAttribute('opacity', hugAmt > 0.35 ? '1' : '0');
+          elEyesOpen.setAttribute('opacity', hugAmt > 0.35 ? '0' : '1');
+          elEyesHappy.setAttribute('opacity', hugAmt > 0.35 ? '1' : '0');
+
+          // Rosier cheeks
+          ellaBlushL.setAttribute('opacity', lerp(0.45, 0.78, hugAmt).toFixed(2));
+          ellaBlushR.setAttribute('opacity', lerp(0.45, 0.78, hugAmt).toFixed(2));
+          elBlushL.setAttribute('opacity', lerp(0.22, 0.56, hugAmt).toFixed(2));
+          elBlushR.setAttribute('opacity', lerp(0.22, 0.56, hugAmt).toFixed(2));
+
+          hugOverlay.setAttribute('opacity', hugAmt.toFixed(2));
+          hugHalo.setAttribute('opacity', (hugAmt * 0.85).toFixed(2));
+          hugHalo.setAttribute('r', (130 + Math.sin(timeSec * 3) * 12).toFixed(1));
+
+          // Shower of pastel hearts upward
+          heartTimer += dt;
+          if (heartTimer > 0.32 && isPlaying) {
+            heartTimer = 0;
+            spawnHeart(600 + (Math.random() - 0.5) * 46, 468);
+          }
+
+        // ---------------- PHASE 3: HACIA LA PUERTA (58% - 78%) ----------------
+        } else if (p < 0.78) {
+          const t = easeInOut((p - 0.58) / 0.20);
+          statusEl.textContent = 'Escena 3: Camino a la puerta...';
+          updatePhaseHighlight(2);
+
+          charElla.setAttribute('opacity', '0');
+          charEl.setAttribute('opacity', '0');
+          shadowElla.setAttribute('opacity', '0');
+          shadowEl.setAttribute('opacity', '0');
+          hugOverlay.setAttribute('opacity', '0');
+          hugHalo.setAttribute('opacity', '0');
+          coupleRear.setAttribute('opacity', '1');
+
+          const y = lerp(586, 424, t);
+          const sc = lerp(0.98, 0.44, t);
+          const walk = Math.sin(timeSec * 9);
+          coupleRear.setAttribute('transform', `translate(600, ${y.toFixed(1)}) scale(${sc.toFixed(3)})`);
+
+          rearEllaLegL.setAttribute('transform', `rotate(${(walk * 10).toFixed(1)}, -8, -54)`);
+          rearEllaLegR.setAttribute('transform', `rotate(${(-walk * 10).toFixed(1)}, 8, -54)`);
+          rearElLegL.setAttribute('transform', `rotate(${(-walk * 10).toFixed(1)}, -8, -58)`);
+          rearElLegR.setAttribute('transform', `rotate(${(walk * 10).toFixed(1)}, 8, -58)`);
+
+          // Door opens smoothly as they near the porch
+          const openAmt = easeOut(clamp((t - 0.35) / 0.65));
+          doorAngleScale = lerp(1, 0.14, openAmt);
+          spillOp = openAmt * 0.95;
+
+        // ---------------- PHASE 4: NUESTRO HOGAR (78% - 100%) ----------------
+        } else {
+          const t = (p - 0.78) / 0.22;
+          statusEl.textContent = 'Escena 4: ¡En Nuestro Hogar! ♥';
+          updatePhaseHighlight(3);
+
+          if (!playedHomeChord) {
+            playedHomeChord = true;
+            playChord([440, 554.37, 659.25, 880]); // A major warm chord
+          }
+
+          charElla.setAttribute('opacity', '0');
+          charEl.setAttribute('opacity', '0');
+          shadowElla.setAttribute('opacity', '0');
+          shadowEl.setAttribute('opacity', '0');
+          hugOverlay.setAttribute('opacity', '0');
+          hugHalo.setAttribute('opacity', '0');
+
+          if (t < 0.38) {
+            // Stepping inside through the clipped doorway
+            const enterT = t / 0.38;
+            const y = lerp(424, 412, enterT);
+            const sc = lerp(0.44, 0.34, enterT);
+            coupleRear.setAttribute('opacity', (1 - enterT * 0.85).toFixed(2));
+            coupleRear.setAttribute('transform', `translate(600, ${y.toFixed(1)}) scale(${sc.toFixed(3)})`);
+            doorAngleScale = 0.14;
+            spillOp = 0.95 * (1 - enterT * 0.3);
+          } else {
+            // Door softly closes behind them
+            coupleRear.setAttribute('opacity', '0');
+            const closeT = easeInOut(clamp((t - 0.38) / 0.32));
+            doorAngleScale = lerp(0.14, 1, closeT);
+            spillOp = (1 - closeT) * 0.65;
+            extraWindowGlow = closeT * 0.65;
+            signGlowOp = closeT * (0.55 + Math.sin(timeSec * 4) * 0.2);
+            signPulse = 1 + Math.sin(timeSec * 4) * 0.035 * closeT;
+          }
+        }
+
+        // Apply door swing, window glows, lantern glow & sign bounce
+        doorLeaf.setAttribute('transform', `scale(${doorAngleScale.toFixed(3)}, 1)`);
+        doorSpill.setAttribute('opacity', spillOp.toFixed(2));
+        const finalGlow = Math.min(1, themeGlowBase + extraWindowGlow);
+        winLeftGlow.setAttribute('opacity', finalGlow.toFixed(2));
+        winRightGlow.setAttribute('opacity', finalGlow.toFixed(2));
+        winAtticGlow.setAttribute('opacity', finalGlow.toFixed(2));
+        lanternGlow.setAttribute('opacity', Math.min(1, (currentTheme === 'noche' ? 0.95 : 0.45) + extraWindowGlow * 0.5).toFixed(2));
+        signGlow.setAttribute('opacity', signGlowOp.toFixed(2));
+        hogarSignInner.setAttribute('transform', `scale(${signPulse.toFixed(3)})`);
+      }
+
+      function updatePhaseHighlight(idx) {
+        document.querySelectorAll('.phase-dot').forEach((el, i) => {
+          el.classList.toggle('active', i === idx);
+        });
+      }
+
+      // ================== MAIN LOOP ==================
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (isPlaying) {
+          progress += (dt * 1000 * speed) / DURATION;
+          if (progress >= 1) {
+            if (isLooping) {
+              progress = 0;
+              playedHugChord = false;
+              playedHomeChord = false;
+            } else {
+              progress = 1;
+              isPlaying = false;
+              updatePlayIcon();
+            }
+          }
+          scrubber.value = Math.round(progress * 1000);
+        }
+
+        renderScene(progress, now / 1000, dt);
+        updateParticles(dt);
+        requestAnimationFrame(loop);
+      }
+
+      // ================== CONTROLS & EVENTS ==================
+      function updatePlayIcon() {
+        iconPlay.classList.toggle('hidden', isPlaying);
+        iconPause.classList.toggle('hidden', !isPlaying);
+      }
+
+      btnPlay.addEventListener('click', () => {
+        if (!isPlaying && progress >= 0.999) {
+          progress = 0;
+          playedHugChord = false;
+          playedHomeChord = false;
+        }
+        isPlaying = !isPlaying;
+        updatePlayIcon();
+      });
+
+      btnReplay.addEventListener('click', () => {
+        progress = 0;
+        playedHugChord = false;
+        playedHomeChord = false;
+        isPlaying = true;
+        updatePlayIcon();
+        scrubber.value = 0;
+      });
+
+      btnLoop.addEventListener('click', () => {
+        isLooping = !isLooping;
+        btnLoop.style.opacity = isLooping ? '1' : '0.5';
+      });
+
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔔' : '🔇';
+        if (soundEnabled) {
+          playChord([523.25, 659.25, 783.99]);
+          showToast('Sonido suave activado ♪');
+        }
+      });
+
+      scrubber.addEventListener('input', (e) => {
+        progress = e.target.value / 1000;
+        if (progress < 0.28) { playedHugChord = false; playedHomeChord = false; }
+      });
+
+      document.querySelectorAll('.phase-dot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          progress = parseFloat(btn.dataset.jump);
+          scrubber.value = Math.round(progress * 1000);
+          if (progress < 0.28) playedHugChord = false;
+          if (progress < 0.78) playedHomeChord = false;
+        });
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.style.background = b === btn ? 'var(--accent)' : 'transparent';
+            b.style.color = b === btn ? '#FFF' : 'inherit';
+          });
+        });
+      });
+      // Default speed 1x active
+      document.querySelector('.speed-btn[data-speed="1"]').click();
+
+      // Atmospheric theme switcher
+      function setTheme(theme) {
+        currentTheme = theme;
+        body.setAttribute('data-theme', theme);
+        document.getElementById('sky-bg-dia').setAttribute('opacity', theme === 'dia' ? '1' : '0');
+        document.getElementById('sky-bg-atardecer').setAttribute('opacity', theme === 'atardecer' ? '1' : '0');
+        document.getElementById('sky-bg-noche').setAttribute('opacity', theme === 'noche' ? '1' : '0');
+        document.getElementById('celestial-sun').setAttribute('opacity', theme === 'dia' ? '1' : '0');
+        document.getElementById('celestial-sunset').setAttribute('opacity', theme === 'atardecer' ? '1' : '0');
+        document.getElementById('celestial-night').setAttribute('opacity', theme === 'noche' ? '1' : '0');
+
+        document.querySelectorAll('[data-theme-btn]').forEach(b => {
+          const active = b.dataset.themeBtn === theme;
+          b.style.background = active ? 'var(--accent)' : 'transparent';
+          b.style.color = active ? '#FFF' : 'inherit';
+        });
+      }
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        btn.addEventListener('click', () => setTheme(btn.dataset.themeBtn));
+      });
+      setTheme('dia');
+
+      // Keyboard Spacebar shortcut
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
+          e.preventDefault();
+          btnPlay.click();
+        }
+      });
+
+      // Direct SVG click interactivity
+      svg.addEventListener('click', (e) => {
+        const pt = svg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+        if (e.target.closest('#characters-layer')) {
+          for (let i = 0; i < 6; i++) spawnHeart(svgP.x + (Math.random() - 0.5) * 40, svgP.y - 10, 1.1);
+          showToast('Siempre juntos ♥');
+        } else if (e.target.closest('#house-group')) {
+          spawnSmokePuff(true);
+          spawnSmokePuff(true);
+          for (let i = 0; i < 5; i++) spawnSparkle(svgP.x + (Math.random() - 0.5) * 50, svgP.y - 10);
+          showToast('Donde estés tú, es nuestro hogar ♥');
+        } else {
+          const col = currentTheme === 'noche' ? '#FFF0A8' : (currentTheme === 'atardecer' ? '#FFC48C' : '#F4A4B4');
+          for (let i = 0; i < 4; i++) spawnSparkle(svgP.x + (Math.random() - 0.5) * 28, svgP.y, col);
+        }
+      });
+
+      // Start animation loop
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
